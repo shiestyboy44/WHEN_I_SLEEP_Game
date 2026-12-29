@@ -9,7 +9,7 @@ WORLD = os.path.join(ROOT, 'Assets/_Game/Art/World')
 # metres one texture tile covers
 TILE = dict(siding=1.7, brick=1.5, brick_dark=1.5, brick_tan=1.5, shingle=2.4, floor_wood=1.8, floor_wood_dark=1.8, wood=1.0, wood_dark=1.0, wood_red=1.0, wood_white=1.2, wood_grey=1.6, panel=1.3, barn=1.8, wp_kitchen=1.3, wp_hall=1.3, wp_sarah=1.3, wp_parents=1.3, wp_living=1.3,
     wp_ray=2.2, plaster=2.6, paint=2.0, ceiling=2.4, ceiling_tile=1.2, tile_bath=1.2, lino=1.6, lino_green=1.6, floor_tile_red=1.6, concrete=3, cinder=1.7, foundation=1.8, asphalt=4, sidewalk=2, grass=3.2, grass_leaves=3.2, forest=3.4, dirt=3, dirt_path=2.6, gravel=2.2, leafpile=1.6, water=5, cloth=.9, couch=.9,
-    blanket=1.2, quilt=1.2, curtain=.9, metal=1.2, rust=1.4, plain=1.0, dark_plastic=.6, counter=1.0, pegboard=.6, corrugated=1.6, hedge=1.5, bark=1.0, redwall=2.4, velvet=2.0, roots=2.2, carpet_brown=1.4, carpet_blue=1.4, carpet_pink=1.4, carpet_red=1.4, carpet_grey=1.4, chainlink=.5, awning=1.0)
+    blanket=1.2, quilt=1.2, curtain=.9, metal=1.2, rust=1.4, plain=1.0, dark_plastic=.6, counter=1.0, pegboard=.6, corrugated=1.6, hedge=1.5, bark=1.0, redwall=2.4, velvet=2.0, roots=2.2, carpet_brown=1.4, carpet_blue=1.4, carpet_pink=1.4, carpet_red=1.4, carpet_grey=1.4, chainlink=.5, awning=1.0, stone_block=2.6, tunnel_wall=3, culvert=2.7, cell_wall=3.1, cell_wall_up=3.1, cell_floor=2.8, roof_tar=3.2, prison_wall=5, grate=.6)
 NOSUB = {'glow', 'smoke', 'flame', 'blob'}
 def col(c): return np.array([1., 1, 1]) if c is None else (hexc(c) if isinstance(c, str) else np.asarray(c, float))
 
@@ -145,10 +145,19 @@ class Geo:
         if box: a, b = s.w(box[:3]), s.w(box[3:]); d['box'] = [round(float(v), 3) for v in (*np.minimum(a, b), *np.maximum(a, b))]
         if spot: d['spot'] = spot
         s.J['lights'].append(d)
-    def door(s, n, x, z, axis, w, h, mat, hinge=-1, y=0, swing=1, t=.045, auto=True, locked=False):
-        """a hinged leaf filling a hole centred on x, z. axis = direction the wall runs"""
+    def knob(s, x, y, z, d, tint='#c8a040', long=False):
+        """a door knob on a plate, standing out from a face at z toward d (+1 or -1). It belongs at the edge away from the hinge"""
+        def b(x0, y0, a0, x1, y1, a1, c): s.box(x0, y0, min(z + d * a0, z + d * a1), x1, y1, max(z + d * a0, z + d * a1), 'metal', c, sub=9)
+        if long: b(x - .015, y - .17, .05, x + .015, y + .17, .075, tint); [b(x - .012, y + e * .14 - .012, 0, x + .012, y + e * .14 + .012, .05, tint) for e in (-1, 1)]; return
+        b(x - .024, y - .075, 0, x + .024, y + .06, .008, '#8a7438'); b(x - .011, y - .011, .008, x + .011, y + .011, .036, '#a08434'); s.sph(x, y, z + d * .052, .029, 'metal', tint, 6, 4)
+    def door(s, n, x, z, axis, w, h, mat, hinge=-1, y=0, swing=1, t=.045, auto=True, locked=False, wall=.06, more=None):
+        """a hinged leaf filling a hole centred on x, z. axis = direction the wall runs. The pivot sits on the face of the wall it opens toward,
+        so an open leaf stands clear of the frame. more(g, w, h, t) adds things to the leaf; +z is the side it does not open toward for swing 1"""
         hx, hz = (x + hinge * w / 2, z) if axis == 'x' else (x, z + hinge * w / 2); ry = (0 if hinge < 0 else math.pi) if axis == 'x' else (-math.pi / 2 if hinge < 0 else math.pi / 2)
-        with s.part('door_' + n, hx, y, hz, ry, kind='door', width=w, swing=swing, auto=auto, locked=locked): s.box(.012, .01, -t / 2, w - .012, h - .012, t / 2, mat, fit='ns', skip='', sub=.6); [s.sph(w - .07, h * .47, sg * (t / 2 + .035), .03, 'metal', '#c8a040', 6, 4) for sg in (-1, 1)]
+        off = -swing * (wall - .004); hx += math.sin(ry) * off; hz += math.cos(ry) * off; z0, z1 = min(0, swing * t), max(0, swing * t)
+        with s.part('door_' + n, hx, y, hz, ry, kind='door', width=w, swing=swing, auto=auto, locked=locked):
+            s.box(.010, .012, z0, w - .010, h - .010, z1, mat, fit='ns', skip='', sub=.6); [s.knob(w - .075, h * .47, z0 if sg < 0 else z1, sg) for sg in (-1, 1)]
+            if more: more(s, w, h, z0, z1)
         s.J['doors'].append(n)
     # ---- finish
     def split(s, maxlen):

@@ -35,7 +35,7 @@ def openings(g, ops, jamb='wood_white', jt='#a8a294', door='door_wood', glass=Tr
             for s in (-1, 1): casing(g, o, s, o.get('jamb', jamb), o.get('jt', jt))
         if o['kind'] == 'window':
             K.windowframe(g, o['axis'], o['c'], o['w'], o['y0'], o['y1'], l, cross=o.get('cross', True)) if glass else None
-        if o['kind'] == 'door' and o.get('name'): x, z = (o['c'], l) if o['axis'] == 'x' else (l, o['c']); g.door(o['name'], x, z, o['axis'], o['w'], o['y1'], o.get('mat', door), o.get('hinge', -1), 0, o.get('swing', 1), auto=o.get('auto', True), locked=o.get('locked', False))
+        if o['kind'] == 'door' and o.get('name'): x, z = (o['c'], l) if o['axis'] == 'x' else (l, o['c']); g.door(o['name'], x, z, o['axis'], o['w'], o['y1'], o.get('mat', door), o.get('hinge', -1), 0, o.get('swing', 1), auto=o.get('auto', True), locked=o.get('locked', False), more=o.get('more'))
 def solids(g, ops, lines, H=2.6):
     """colliders along wall lines, broken where there is a door"""
     for ax, line, a, b in lines:

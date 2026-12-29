@@ -21,6 +21,7 @@ float4 _WisFogCol;
 float4 _WisFog;                      // near, far, strength
 float4 _WisGrid;                     // half the picture size in pixels, snap strength, texture swim
 float _WisNight;                     // 0 day, 1 night: lit windows and lamps
+float4 _WisTunnel;                   // the road tunnels: middle, half width, where they begin (north and south), how far until black
 
 struct WisIn
 {
@@ -38,6 +39,7 @@ struct WisOut
     float2 uvP : TEXCOORD1;
     float4 col : COLOR0;
     float fog : TEXCOORD2;
+    float dark : TEXCOORD3;
     UNITY_VERTEX_OUTPUT_STEREO
 };
 
@@ -83,6 +85,15 @@ float WisFogAmount(float3 wp)
 {
     float d = distance(wp, _WorldSpaceCameraPos);
     return saturate((d - _WisFog.x) / max(0.01, _WisFog.y - _WisFog.x)) * _WisFog.z;
+}
+
+// daylight stops a few steps into a road tunnel, for the walls and for whatever drives in
+float WisTunnelDark(float3 wp)
+{
+    float d = abs(wp.z) - _WisTunnel.z;
+    if (_WisTunnel.w <= 0 || d <= 0 || wp.y > 7.2 || abs(wp.x - _WisTunnel.x) > _WisTunnel.y) return 1;
+    float k = saturate(1 - d / _WisTunnel.w);
+    return k * k * .9;
 }
 
 // textures swim like on the old machine, but never so far that big walls fold into zigzags

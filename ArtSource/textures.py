@@ -310,11 +310,10 @@ def window(p, glass, lit=False, curtain=None, seed=0):
 T('win_dark', w=64, h=96)(lambda p: window(p, '#12181a')); T('win_curtain', w=64, h=96)(lambda p: window(p, '#12181a', False, '#8a7a5c'))
 T('win_lit', w=64, h=96)(lambda p: window(p, '#d89a3c', True)); T('win_lit_curtain', w=64, h=96)(lambda p: window(p, '#d08c34', True, '#c8803c'))
 T('win_day', w=64, h=96)(lambda p: window(p, '#5c6e78', False, '#a89a78'))
-def door(p, c, panels=((.14, .08, .86, .42), (.14, .5, .86, .92)), knob=True, glass=False):
+def door(p, c, panels=((.14, .08, .86, .42), (.14, .5, .86, .92)), glass=False):
     p.a[..., :3] = hexc(c); W, H = p.w, p.h; p.vstreak(.12).streak(.05); d = hexc(c)
     for x0, y0, x1, y1 in panels: p.rect(x0 * W, y0 * H, x1 * W, y1 * H, d * .45).rect(x0 * W + 2, y0 * H + 2, x1 * W, y1 * H, d * 1.3).rect(x0 * W + 2, y0 * H + 2, x1 * W - 2, y1 * H - 2, d * .85)
     if glass: p.rect(.2 * W, .1 * H, .8 * W, .4 * H, '#1c2220').line(.25 * W, .38 * H, .6 * W, .12 * H, '#4a5a58', 3, .5)
-    if knob: p.ell(W * .88, H * .52, 3, 3, '#3a2c10').ell(W * .88 - .6, H * .52 - .6, 2, 2, '#c8a040')
     p.rect(0, 0, W, 1, d * .4).rect(0, 0, 1, H, d * .4).rect(W - 1, 0, W, H, d * .4); return p.grain(.04).stain('#1c140c', .25, 3, .6)
 P4 = ((.12, .07, .46, .42), (.54, .07, .88, .42), (.12, .5, .46, .93), (.54, .5, .88, .93))
 T('door_white', w=64, h=128)(lambda p: door(p, '#b4ae9c', P4)); T('door_wood', w=64, h=128)(lambda p: door(p, '#6a4426', P4)); T('door_green', w=64, h=128)(lambda p: door(p, '#2c4434', P4, glass=True)); T('door_red', w=64, h=128)(lambda p: door(p, '#6a201a', P4)); T('door_metal', w=64, h=128)(lambda p: door(p, '#5a645c', ())); T('door_dark', w=64, h=128)(lambda p: door(p, '#2a1c14', P4))
@@ -361,24 +360,14 @@ def _(p):
     text(p, 154, 13, 'HALBROOK', '#3a2820', 3, center=True); text(p, 154, 41, 'PHOTOGRAPHY', '#3a2820', 2, center=True); p.streak(.1).stain('#4a382c', .4)
 sign('sign_qwik', 192, 48, '#a83a24', '#f0e2c0', [('QWIK STOP', 13, 3)], '#e8d8b0'); sign('sign_busstop', 48, 64, '#d8b430', '#1c1a14', [('BUS', 10, 2), ('STOP', 32, 1), ('RT 9', 46, 1)], '#1c1a14')
 sign('sign_police', 192, 32, '#24344a', '#e0dcc8', [('HALBROOK POLICE', 9, 2)], '#8a94a0'); sign('sign_gas', 96, 64, '#c8bfa4', '#8a2018', [('GAS', 8, 4), ('1.02 9', 44, 2)], '#8a2018'); sign('sign_church', 128, 64, '#d0c8b0', '#2a2620', [('ST. LUKE', 8, 2), ('HE GIVETH HIS', 32, 1), ('BELOVED SLEEP', 44, 1)], '#4a3a28')
-sign('sign_maple', 96, 20, '#2c5a40', '#e8e4d0', [('MAPLE CT', 5, 1)], None, wear=.2); sign('sign_route', 48, 48, '#e0dcc8', '#1a1a1a', [('ROUTE', 8, 1), ('9', 18, 3)], '#1a1a1a'); sign('sign_open', 64, 32, '#1a1210', '#e04a2c', [('OPEN', 9, 2)], None, wear=.1); sign('sign_closed', 64, 32, '#d8d0b8', '#8a2018', [('CLOSED', 12, 1)], '#8a2018', wear=.2)
+sign('sign_maple', 96, 20, '#2c5a40', '#e8e4d0', [('MAPLE CT', 5, 1)], None, wear=.2); sign('sign_route', 48, 48, '#e0dcc8', '#1a1a1a', [('ROUTE', 8, 1), ('9', 18, 3)], '#1a1a1a'); sign('sign_open', 64, 32, '#1a1210', '#e04a2c', [('OPEN', 9, 2)], None, wear=.1); sign('sign_closed', 96, 50, '#d8d0b8', '#8a2018', [('SORRY, WE ARE', 9, 1), ('CLOSED', 23, 2)], '#8a2018', wear=.2); sign('sign_card', 96, 50, '#d8d0b8', '#245a34', [('COME IN, WE ARE', 9, 1), ('OPEN', 23, 2)], '#245a34', wear=.2)
 sign('sign_town', 160, 80, '#2c4a38', '#e4dec4', [('WELCOME TO', 8, 1), ('HALBROOK', 22, 3), ('POP. 2,214', 52, 1), ('SLEEP WELL', 64, 1)], '#e4dec4'); sign('sign_staff', 64, 24, '#d8d0b8', '#2a2620', [('STAFF ONLY', 8, 1)], None); sign('sign_stairc', 64, 24, '#e8e4d8', '#1a1a1a', [('STAIR C', 8, 1)], '#1a1a1a'); sign('sign_exit', 48, 24, '#5a100c', '#ff6a4a', [('EXIT', 5, 2)], None, wear=.1); sign('sign_office', 48, 20, '#c8a850', '#1a140a', [('OFFICE', 6, 1)], '#1a140a', wear=.2)
 sign('sign_forsale', 60, 48, '#e0d8c4', '#8a1c14', [('FOR', 8, 2), ('SALE', 26, 2)], '#8a1c14'); sign('poster_missing', 48, 64, '#d8d0b8', '#1a1a1a', [('MISSING', 5, 1)], None)
-@T('poster_band', w=48, h=64, n=16)
-def _(p): p.a[..., :3] = hexc('#16121c'); p.ell(24, 30, 15, 15, '#7a2a24').ell(24, 30, 10, 10, '#16121c').ell(24, 30, 6, 6, '#c8a04a'); text(p, 24, 52, 'HOLLOW', '#c8b890', 1, center=True); p.streak(.1)
-@T('poster_moon', w=48, h=64, n=16)
-def _(p): p.a[..., :3] = hexc('#10202c'); p.ell(24, 24, 13, 13, '#d0c8a8').ell(20, 21, 3, 3, '#a8a088').ell(28, 28, 4, 4, '#a8a088'); p.rect(0, 48, 48, 64, '#0a1014'); [p.ell(*p.r.integers(0, 46, 2), .8, .8, '#e0dcc8') for _ in range(14)]; p.streak(.08)
 @T('calendar', w=48, h=64, n=16)
 def _(p):
     p.a[..., :3] = hexc('#ddd6c2'); p.rect(0, 0, 48, 26, '#8a5a30').ell(14, 20, 12, 8, '#6a7a3a').ell(34, 22, 13, 9, '#a8641c'); text(p, 24, 28, 'OCT', '#8a2018', 1, center=True)
     for j in range(4):
         for i in range(7): p.rect(3 + i * 6, 38 + j * 6, 7 + i * 6, 42 + j * 6, '#8a8470')
-@T('painting', w=64, h=48, n=20)
-def _(p): p.a[..., :3] = hexc('#8a9a9a'); p.rect(0, 26, 64, 48, '#6a6a34').ell(48, 26, 14, 9, '#4a5228').ell(12, 28, 12, 7, '#565c2e').rect(28, 18, 38, 30, '#a83a2c').mask((p.Y < 18) & (np.abs(p.X - 33) < (p.Y - 11)), '#3a2a22').streak(.12)
-@T('photos', w=64, h=32, n=16)
-def _(p):
-    p.a[..., :3] = hexc('#2a1c12')
-    for i in range(4): p.rect(i * 16 + 2, 3, i * 16 + 14, 29, '#d8d0bc').rect(i * 16 + 4, 5, i * 16 + 12, 22, ['#5a6a5a', '#6a5a4a', '#4a5a6a', '#7a6a4a'][i]).ell(i * 16 + 8, 12, 2.6, 3, '#c09a72').rect(i * 16 + 5, 16, i * 16 + 11, 22, ['#8a3a3a', '#3a5a3a', '#4a4a7a', '#8a7a3a'][i])
 @T('clipboard', w=48, h=64, n=12)
 def _(p):
     p.a[..., :3] = hexc('#6a4a2a'); p.rect(4, 8, 44, 60, '#ddd6c4').rect(16, 2, 32, 10, '#8a8a84')
@@ -557,6 +546,87 @@ def _(p):
     m = (((p.X - 15.5) / 9) ** 2 + ((p.Y - 19) / 12) ** 2 < 1) | (((p.X - 17.5) / 5) ** 2 + ((p.Y - 36) / 12) ** 2 < 1) | (((p.X - 15.5) / 7) ** 2 + ((p.Y - 53) / 8) ** 2 < 1)
     for i in range(5): m |= ((p.X - 7 - i * 4.4) / 2.2) ** 2 + ((p.Y - 5 - abs(i - 1) * .9) / 2.6) ** 2 < 1
     p.a[..., :3] = hexc('#3a3026'); p.a[..., 3] = m * .7
+
+# ---------- tunnels, drain and prison ----------
+def blockwork(p, bw, bh, base, var, joint, light, bevel=1):
+    """courses of blocks with a dark joint below and a lit edge above"""
+    p.a[..., :3] = hexc(joint)
+    for j in range(p.h // bh):
+        for i in range(-1, p.w // bw + 1):
+            x = i * bw + (bw // 2 if j % 2 else 0); c = hexc(base) * (1 + (p.r.random() - .5) * 2 * var) * (1 + (p.r.random(3) - .5) * .05); p.rect(x + 1, j * bh + 1, x + bw, (j + 1) * bh, c).rect(x + 1, j * bh + 1, x + bw, j * bh + 1 + bevel, hexc(light), .35).rect(x + 1, (j + 1) * bh - bevel, x + bw, (j + 1) * bh, c * .7)
+    return p
+@T('stone_block', w=192, h=192, n=28)
+def _(p):
+    p.a[..., :3] = hexc('#2c2a24'); y = 0; r = p.r
+    for k, bh in enumerate((40, 32, 44, 34, 42)):
+        x = [0, -26, -10, -34, -18][k]
+        while x < 192:
+            bw = int(r.integers(44, 74)); bw = 192 - x if 192 - x < bw + 24 else bw; c = hexc('#6e695c') * (1 + (r.random() - .5) * .42) * (1 + (r.random(3) - .5) * .07); m = (p.X >= x + 2) & (p.X < x + bw) & (p.Y >= y + 2) & (p.Y < y + bh); p.mask(m, c)
+            p.rect(x + 2, y + 2, x + bw, y + 4, c * 1.32).rect(x + 2, y + 2, x + 4, y + bh, c * 1.16).rect(x + 2, y + bh - 3, x + bw, y + bh, c * .62).rect(x + bw - 2, y + 2, x + bw, y + bh, c * .72); [p.ell(x + 6 + r.random() * (bw - 10), y + 6 + r.random() * (bh - 10), 1 + r.random() * 3, .8 + r.random() * 1.6, c * (.72 + .5 * r.random()), .7) for _ in range(9)]; x += bw
+        y += bh
+    p.grain(.12).blotch(.16).vstreak(.10, 2, 40).stain('#3c4226', .55, 5, .56).stain('#1c1b17', .5, 3, .58, 4)
+@T('tunnel_wall', w=128, h=128, n=22)
+def _(p):
+    p.a[..., :3] = hexc('#5a574e'); p.grain(.09).blotch(.2, 5).streak(.06); [p.rect(0, y, 128, y + 1, '#2c2a25').rect(0, y + 1, 128, y + 2, '#7a766a', .5) for y in (0, 64)]; [p.rect(x, 0, x + 1, 128, '#33312b', .8) for x in (0, 64)]
+    [p.ell(x, y, 2, 2, '#26241f') for x in (12, 52, 76, 116) for y in (16, 48, 80, 112)]
+    for i in range(16): x = p.r.integers(0, 128); L = 30 + p.r.random() * 90; c = ('#1c1b18', '#23211c', '#8c8878', '#3a2c1c')[i % 4]; p.mask((np.abs(p.X - x - 1.5 * np.sin(p.Y * .12)) < 1 + 2.2 * p.r.random()) & (p.Y < L), c, .5)
+    p.stain('#171613', .75, 4, .5).stain('#2a2c1e', .4, 5, .6, 6)
+@T('culvert', w=192, h=128, n=30)
+def _(p):
+    v = 1 - (p.Y + .5) / 128; p.a[..., :3] = hexc('#7c786a'); p.grain(.09).blotch(.18, 5).vstreak(.12, 2, 44); wl = .30 + .05 * (noise(192, 128, 6, 1, 4, 2) - .5)
+    [p.mask((np.abs(p.X - x - 3 * np.sin(p.Y * .07 + x)) < w) & (v > .22), c, k) for x, w, c, k in ((22, 3, '#a8a492', .5), (58, 5, '#3c3a30', .6), (84, 2, '#b8b29a', .55), (120, 6, '#4a3422', .6), (127, 2, '#7a4a24', .6), (160, 4, '#35342c', .55), (178, 2, '#aaa690', .5))]
+    p.mask(np.clip((wl + .10 - v) / .10, 0, 1), '#3a3a28', .75).mask(np.clip((wl - v) / .05, 0, 1), '#25281a', .8).mask(np.abs(v - wl - .11) < .008, '#9a947e', .55).mask(np.abs(v - wl - .19) < .006, '#8c8672', .4); n = noise(192, 128, 26, 18, 7, 2); p.mask((n > .60) & (v < wl + .03), '#3c4228', .7).mask((n > .74) & (v < wl), '#4c5434', .6)
+    p.line(96, 0, 88, 40, '#2a2822', 1.4, .9).line(88, 40, 101, 74, '#2a2822', 1.2, .9).line(88, 40, 74, 58, '#2a2822', 1, .8); p.stain('#1e1d18', .5, 4, .6)
+@T('print_graffiti', alpha=True, w=128, h=128, n=8)
+def _(p):
+    r = p.r; c = hexc('#b8ae98'); p.a[..., :3] = c; m = np.zeros((128, 128), bool)
+    def ln(x0, y0, x1, y1, t): dx, dy = x1 - x0, y1 - y0; u = np.clip(((p.X - x0) * dx + (p.Y - y0) * dy) / (dx * dx + dy * dy + 1e-9), 0, 1); return np.hypot(p.X - x0 - u * dx, p.Y - y0 - u * dy) < t
+    ex, ey = 64, 52; up = ey - 26 * np.cos(np.clip((p.X - ex) / 46, -1, 1) * np.pi / 2); lo = ey + 20 * np.cos(np.clip((p.X - ex) / 46, -1, 1) * np.pi / 2); inx = np.abs(p.X - ex) < 47
+    m |= inx & ((np.abs(p.Y - up) < 2.6) | (np.abs(p.Y - lo) < 2.4)); d = np.hypot(p.X - ex, p.Y - ey); m |= (np.abs(d - 16) < 2.2) | ((d < 8) & (np.hypot(p.X - ex + 3, p.Y - ey + 3) > 2.6)); [m.__ior__(ln(ex + a, ey - 27 * np.cos(a / 46 * np.pi / 2) - 2, ex + a * 1.25, ey - 27 * np.cos(a / 46 * np.pi / 2) - 13, 1.6)) for a in (-36, -18, 0, 18, 36)]
+    for x, L in ((40, 26), (58, 44), (66, 20), (84, 36)): y = ey + 20 * np.cos((x - ex) / 46 * np.pi / 2); m |= (np.abs(p.X - x) < 1.3) & (p.Y > y) & (p.Y < y + L)
+    q = Pic(128, 128, '#000000', 3); text(q, 64, 108, 'CLASS OF 82', '#ffffff', 1, center=True); m |= q.a[..., 0] > .5; m &= noise(128, 128, 40, 40, 5, 2) > .33; p.mask(np.roll(m, 1, 0) & (r.random((128, 128)) > .5), '#8c8470'); p.a[..., 3] = m
+def two_tone(p, S_, lo, hi, line, step, bw, bh):
+    """painted block wall: a dark band to shoulder height, a painted line, pale above; the paint has let go in places"""
+    h = p.h; yl = h - int(step * h); blockwork(p, bw, bh, '#ffffff', .03, '#8c8c86', '#ffffff'); g = p.a[..., :1].copy(); base = np.where((p.Y >= yl)[..., None], hexc(lo), hexc(hi)); p.a[..., :3] = base * g; p.rect(0, yl - 3, p.w, yl + 2, hexc(line)); p.grain(.05).blotch(.10, 5).vstreak(.05)
+    for i in range(20): x = p.r.integers(0, p.w); L = 18 + p.r.random() * 90; y0 = p.r.integers(0, h); p.mask((np.abs(p.X - x - np.sin(p.Y * .1)) < .8 + 2 * p.r.random()) & (p.Y > y0) & (p.Y < y0 + L), ('#4a4030', '#6a5636', '#3c3c30')[i % 3], .28)
+    n = noise(p.w, h, 14, 14, S_, 3); c = np.clip((n - .725) / .03, 0, 1); p.mask(np.clip((n - .71) / .02, 0, 1), '#d0ccb8', .35).mask(c, '#8a8678', .85); p.mask(np.clip((14 - (h - p.Y)) / 14, 0, 1), '#2c2a22', .65).stain('#3a3222', .32, 3, .56)
+T('cell_wall', w=256, h=256, n=34)(lambda p: two_tone(p, 5, '#5e7260', '#c2bea2', '#33423a', .46, 32, 16))
+T('cell_wall_up', w=256, h=256, n=30)(lambda p: two_tone(p, 9, '#c2bea2', '#bcb89c', '#b0ac90', .0, 32, 16))
+@T('cell_floor', w=192, h=192, n=26)
+def _(p):
+    p.a[..., :3] = hexc('#6c6e66'); p.grain(.07).blotch(.14, 5).streak(.05).vstreak(.05); n = noise(192, 192, 7, 7, 3, 3); p.mask(np.clip((n - .56) / .12, 0, 1), '#7c7a70', .6).mask(np.clip((n - .72) / .05, 0, 1), '#55534a', .6); [p.rect(0, y, 192, y + 1, '#33342f', .9).rect(0, y + 1, 192, y + 2, '#8c8e84', .4) for y in (0, 96)]; [p.rect(x, 0, x + 1, 192, '#33342f', .9) for x in (0, 96)]
+    for i in range(26): x, y = p.r.integers(0, 192, 2); a = p.r.random() * 3.1; L = 6 + p.r.random() * 22; p.line(x, y, x + np.cos(a) * L, y + np.sin(a) * L, ('#4a4a42', '#9a988a')[i % 2], .8, .5)
+    p.line(20, 100, 58, 130, '#2c2c27', 1, .9).line(58, 130, 74, 190, '#2c2c27', 1, .9).line(58, 130, 92, 122, '#2c2c27', 1, .8); p.stain('#2a2a22', .5, 4, .56)
+@T('roof_tar', w=192, h=192, n=24)
+def _(p):
+    p.a[..., :3] = hexc('#3c3e3e'); p.grain(.16).blotch(.16, 6)
+    for i in range(4): x = i * 48; p.mul(np.where((p.X >= x) & (p.X < x + 48), 1 + (p.r.random() - .5) * .22, 1)); p.rect(x, 0, x + 2, 192, '#161717', .9).rect(x + 2, 0, x + 5, 192, '#5c5f5e', .5); wob = 1.5 * np.sin(p.Y * .2 + i); p.mask(np.abs(p.X - x - 1 - wob) < 1.6, '#121313', .7)
+    for x0, y0, x1, y1 in ((8, 20, 44, 58), (104, 96, 140, 150), (150, 10, 186, 34)): p.rect(x0, y0, x1, y1, '#2a2c2c', .8).rect(x0, y0, x1, y0 + 2, '#151616', .8).rect(x0, y1 - 2, x1, y1, '#151616', .8).rect(x0, y0, x0 + 2, y1, '#151616', .8).rect(x1 - 2, y0, x1, y1, '#151616', .8)
+    n = noise(192, 192, 5, 5, 8, 3); p.mask(np.clip((n - .6) / .1, 0, 1), '#6a6c66', .35).stain('#1c1d1c', .5, 4, .56); [p.ell(*p.r.integers(0, 192, 2), 1.2, 1, '#74776f', .7) for _ in range(90)]
+@T('prison_wall', w=192, h=192, n=24)
+def _(p):
+    p.a[..., :3] = hexc('#77756a'); p.grain(.09).blotch(.14, 4); [p.rect(0, y, 192, y + 2, '#33322c').rect(0, y + 2, 192, y + 3, '#98968a', .5) for y in (0, 64, 128)]; [p.rect(x, 0, x + 2, 192, '#3a3932', .9) for x in (0, 96)]; [p.ell(x, y, 2, 2, '#3a3932') for x in (18, 78, 114, 174) for y in (16, 50, 80, 114, 144, 178)]
+    for i in range(24): x = p.r.integers(0, 192); y0 = (2, 66, 130)[i % 3]; p.mask((np.abs(p.X - x) < 1 + 3 * p.r.random()) & (p.Y > y0) & (p.Y < y0 + 14 + 50 * p.r.random()), ('#2c2b25', '#3a3022', '#25251f')[i % 3], .4)
+    p.stain('#26261f', .55, 4, .54).stain('#3a4028', .3, 5, .62, 5)
+@T('cellnum', w=352, h=16, n=8)
+def _(p): p.a[..., :3] = hexc('#d0ccb4'); [text(p, i * 16 + 8, 5, str(i + 1), '#1c1c18', 1, center=True) for i in range(22)]; p.grain(.05)
+@T('win_prison', w=64, h=96, n=14)
+def _(p):
+    p.a[..., :3] = hexc('#2c3a46'); r = p.r
+    for j in range(8):
+        for i in range(4): c = hexc(('#3c4e5c', '#34444f', '#46586a', '#2a3640', '#50626e')[r.integers(5)]) * (.8 + .4 * r.random()); p.rect(i * 16, j * 12, i * 16 + 16, j * 12 + 12, c); p.line(i * 16 + 2, j * 12 + 11, i * 16 + 13, j * 12 + 1, c * 1.35, 2, .5)
+    p.rect(17, 25, 31, 35, '#0a0c0e'); [p.rect(i * 16 - 1, 0, i * 16 + 1, 96, '#14181a') for i in range(5)]; [p.rect(0, j * 12 - 1, 64, j * 12 + 1, '#14181a') for j in range(9)]; p.stain('#1c2020', .6, 4, .5).grain(.06)
+@T('wet_patch', w=64, alpha=True, n=6)
+def _(p):
+    d = np.hypot(p.X - 31.5, p.Y - 31.5) / 32 + (noise(64, 64, 5, 5, 4, 3) - .5) * .9; p.a[..., :3] = hexc('#16191a'); n = noise(64, 64, 3, 9, 6, 2); p.mask((n > .60) & (d < .7), '#5a6a72', .8); p.a[..., 3] = np.clip((.86 - d) / .14, 0, 1) * .62
+@T('print_blockd', w=128, h=64, alpha=True, n=6)
+def _(p):
+    c = '#26332c'; q = Pic(128, 64, '#000000', 3); text(q, 64, 6, 'BLOCK', '#ffffff', 3, center=True); text(q, 64, 34, 'D', '#ffffff', 4, center=True); m = (q.a[..., 0] > .5) & ((noise(128, 64, 16, 8, 5, 2) > .24) | (p.r.random((64, 128)) > .4)); m &= ~((np.abs(p.X - 64) < 1.2) & (p.Y > 32) & (p.Y < 0)); p.a[..., :3] = hexc(c); p.a[..., 3] = m
+@T('print_stairs', w=128, h=32, alpha=True, n=6)
+def _(p):
+    q = Pic(128, 32, '#000000', 3); text(q, 34, 9, 'STAIR C', '#ffffff', 2); q.line(6, 16, 28, 16, '#ffffff', 4).line(6, 16, 15, 7, '#ffffff', 4).line(6, 16, 15, 25, '#ffffff', 4); m = (q.a[..., 0] > .5) & ((noise(128, 32, 16, 5, 5, 2) > .24) | (p.r.random((32, 128)) > .4)); p.a[..., :3] = hexc('#8a2a1c'); p.a[..., 3] = m
+@T('grate', w=64, h=64, alpha=True, n=8)
+def _(p): p.a[..., :3] = hexc('#6a6e68'); m = (p.X % 8 < 2) | (p.Y % 16 < 2); p.a[..., 3] = m; p.mul(np.where(p.Y % 16 < 1, 1.3, 1)).grain(.08).stain('#5a3a22', .5)
 
 # ---------- television programmes ----------
 def folk(p, x, y, k, skin='#d0a888', suit='#2a2a3a', hair='#2a1c12', tie=None, look=0):

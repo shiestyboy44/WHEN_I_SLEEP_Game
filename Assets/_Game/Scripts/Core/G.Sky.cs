@@ -29,7 +29,7 @@ namespace WIS
             { "grove", S(0x220a0a, 0x1c0a0a, 6, 44, 0x7a4650, 0xc05048, .55f, 0, 1, .3f, 0x060101, 0x2a0a0c, 0x140405, .6f, 0, 1, 0xb03030) },
             { "court", S(0x14110e, 0x14110e, 10, 44, 0x8a8274, 0xfff0d8, .42f, .4f, 1, .5f, 0, 0x14110e, 0, 0) },
             { "cell", S(0x050605, 0x07080a, 4, 30, 0x525a62, 0xc8d8e8, .18f, 0, 1, .2f, 0, 0x07080a, 0, 0) },
-            { "prison", S(0x080b10, 0x0e1218, 10, 80, 0x4a525e, 0xa0b0c4, .40f, -.2f, 1, .3f, 0x020306, 0x161c24, 0x0e1218, 1) },
+            { "prison", S(0x080b10, 0x0e1218, 22, 235, 0x4a525e, 0xa0b0c4, .40f, -.2f, 1, .3f, 0x020306, 0x161c24, 0x0e1218, 1) },
             { "paper", S(0, 0, 3, 12, 0x2a2420, 0xffe0b0, .2f, 0, 1, .3f, 0, 0, 0, 0) },
             { "tina", S(0x0c0a08, 0x0c0a08, 4, 18, 0x6a5e50, 0xffe0b0, .25f, .3f, 1, .4f, 0, 0x0c0a08, 0, 0) } };
         static Sky from, to, now = SKIES_first(); static double skyT, skyMs; public static string skyName { get; private set; } = "day"; public static Color skyBg => now.bg;

@@ -39,3 +39,14 @@ The builder refuses to overwrite a scene that was edited by hand unless told to.
 - "The pull": motes, a warm edge of the picture and whispers lead to the next place. Q asks "which way?".
 - Three endings by how many wrong tasks were obeyed: none = woke up, 1 to 4 = weird, all = the last night.
 - Endings can be replayed from the title screen.
+
+## Building the art again
+
+Order matters. Textures: `ArtSource/textures.py`; pictures on the walls: `ArtSource/paintings.py` (small modelled
+scenes rendered in Blender, then brushed or faded). Maps: `ArtSource/build_map.py -- <map>`. In Unity: `Materials.Make`
+first, then import the map models, then `Setup.Library` and `MapSceneBuilder.All`. A map imported before its materials
+exist comes out white. `ArtSource/check_clip.py` lists things that stand inside each other.
+
+The Mercer house has one floor. Doors have one modelled knob, always on the side away from the hinges. Route 9 ends in
+a road tunnel at both ends: bus and cars drive into the dark. Bus, cars and trucks are solid and brake for the player.
+The roof ending shows the walk to the edge and the step up, then his eyes close. The fall is never shown.

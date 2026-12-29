@@ -15,7 +15,7 @@ def redstreet(g):
     for k in range(-2, 3):
         off = k * 28
         for cx, cz in Tw.LEAF: heap(g, cx + off, cz)
-        with g.at(off + 4.8, 0, 13.2): K.tree(g, 6, bare=True, seed=3)
+        with g.at(off + .7, 0, 16.9): K.tree(g, 6, bare=True, seed=3)
         with g.at(off + 7.8, 0, 19.4): K.mailbox(g)
         for i in range(4): g.box(off + 8.45, 0, 14.4 + i * 1.28, off + 9.55, .025, 15.6 + i * 1.28, 'sidewalk')
         with g.at(off + 13, 0, 20.75): K.streetlamp(g, 5, arm=1.4)
@@ -31,7 +31,7 @@ def redstreet(g):
         with g.at(x, 0, 31): K.pole(g)
     R = np.random.default_rng(6)
     for i in range(46):
-        with g.at(-74 + i * 3.7 + R.random() * 2, 0, 35 + R.random() * 12): K.tree(g, 7 + R.random() * 3, bare=True, seed=i, r=.18)
+        with g.at(-74 + i * 3.7 + R.random() * 1.2, 0, 34 + (i % 3) * 4.4 + R.random() * 3): K.tree(g, 7 + R.random() * 3, bare=True, seed=i, r=.18)
     with g.at(13.9, .12, -.9): g.cyl(0, 0, .09, 0, .12, .15, 10, 'metal')
     g.solid(-60, 29.2, 90, 29.6, 0, 4); g.solid(-60, 11.9, -.1, 12.3, 0, 4); g.solid(24.4, 11.9, 90, 12.3, 0, 4)
     g.anchor('bowl', 13.9, -.9, .2, 1.5); g.anchor('mailbox', 7.8, 19.4, 1.1, 1.6); g.zone('front', -60, 12, 60, 28); g.zone('backyard', -1, -10.5, 24.5, .99); g.zone('frontyard', -1, 12, 24, 19.6); g.spawn('front_walk', 9, 14, 0); g.J['bounds'] = [-30, -9.7, 60, 26]
@@ -72,7 +72,9 @@ def d2(g):
         g.pic(6.922, 1.38 + ((i + 1) % 3) * .12, z - .8, .45, .34, -pi / 2, 'drawing%d' % min(3, int(max(0, (8.8 - z) / 46 / .27))))
     for z in (6, -4, -14, -24, -34):
         with g.at(6, 0, z): K.ceilinglamp(g, H)
-    g.quad((5.085, 0, -38.05), (5.085, 0, -38.95), (5.085, 2.05, -38.95), (5.085, 2.05, -38.05), 'door_white', '#c8a8b0', fit=True, sub=1); g.box(5.1, 0, -42.3, 6.9, 3, -40.2, 'black')
+    g.quad((5.085, 0, -38.05), (5.085, 0, -38.95), (5.085, 2.05, -38.95), (5.085, 2.05, -38.05), 'door_white', '#c8a8b0', fit=True, sub=1)
+    with g.at(5.085, 0, -38.5, pi / 2): g.knob(.37, .97, 0, 1)
+    g.box(5.1, 0, -42.3, 6.9, 3, -40.2, 'black')
     # the stretch
     def warp(p):
         x, y, z = p; k = max(0, min(1, (2 - z) / 41)); k = k * k * (3 - 2 * k)
@@ -101,7 +103,7 @@ def office(g):
         for s in (-1, 1):
             zz = z - (1.5 if s > 0 else 0)
             if zz < -L + .8: continue
-            with g.at(s * .94, 0, zz, -s * pi / 2): g.box(-.52, 0, 0, .52, 2.16, .03, 'wood_dark', '#8a7a68', skip='n'); g.quad((-.45, .01, .035), (.45, .01, .035), (.45, 2.08, .035), (-.45, 2.08, .035), 'door_wood', fit=True, sub=1.2); g.sph(.36, 1.0, .07, .03, 'metal', '#c8a040', 5, 3); g.box(-.18, 1.55, .035, .18, 1.66, .04, 'metal', '#c8b070'); g.text(0, 1.605, .042, .06, 'KESSLER', 0, '#2a2418')
+            with g.at(s * .94, 0, zz, -s * pi / 2): g.box(-.52, 0, 0, .52, 2.16, .03, 'wood_dark', '#8a7a68', skip='n'); g.quad((-.45, .01, .035), (.45, .01, .035), (.45, 2.08, .035), (-.45, 2.08, .035), 'door_wood', fit=True, sub=1.2); g.knob(.37, 1.0, .035, 1); g.box(-.18, 1.55, .035, .18, 1.66, .04, 'metal', '#c8b070'); g.text(0, 1.605, .042, .06, 'KESSLER', 0, '#2a2418')
         z -= 3 * (1 - .012 * i); i += 1
     for i, z in enumerate(range(-4, -L + 1, -8)):
         with g.at(0, 0, z, pi / 2): K.ceilinglamp(g, H, 'tube')
@@ -112,7 +114,7 @@ def office(g):
         with g.at(.7, .75, -.1): K.phone(g, 0)
     with g.at(0, 0, -L - 5.45): St.officechair(g)
     with g.at(-2.55, 0, -L - 5.55): St.filecab(g)
-    K.frame(g, 0, 1.75, -L - 5.93, 1.2, .8, 0, 'photos'); 
+    K.frame(g, 0, 1.75, -L - 5.93, 1.1, .9, 0, 'photo_family'); 
     with g.at(2.5, 0, -L - 5.5): St.plant(g, True)
     g.light('office', 0, 2.2, -L - 3, '#e8e0c0', .95, 6, (-3, 0, -L - 6, 3, 2.6, -L), kind='always'); g.anchor('clipboard', -.07, -L - 4.5, .8, 1.6); g.anchor('rocketdoor', 0, -L, 1.1, 1.6); g.zone('corridor', -1, -L, 1, 0); g.zone('office', -3, -L - 6, 3, -L - .3); g.spawn('start', 0, -.8, 0); g.J['bounds'] = [-2.8, -L - 5.8, 2.8, -.3]
 def child(g):

@@ -84,6 +84,7 @@ namespace WIS
             foreach (var n in new[] { "bin0", "bin1" }) if (parts.Has(n)) { var b = node(n); b.col = Solids.Add(new Solid { y1 = 1.1 }, true); var p = b.position; b.col.box(p.x - .28, p.z - .28, p.x + .28, p.z + .28); bins.Add(b); }
             foreach (var n in new[] { "cup0", "cup1", "cup2" }) if (parts.Has(n)) { cups.Add(node(n)); node(n).visible = name == "housedream" || opts.day == 5 || opts.day == 6; }
             foreach (var n in new[] { "swing0", "swing1" }) if (parts.Has(n)) swings.Add(node(n));
+            Shader.SetGlobalVector("_WisTunnel", name == "town" ? new Vector4(54, 7, 122, 22) : Vector4.zero);
             var cf = parts["clock"]; if (cf) { clock = new Clockface(s => Face(cf, s)); clock.set(name == "d2" ? "3:12" : name == "tina" ? "6:46" : "6:47"); } else clock = new Clockface(s => { });
             if (name == "town") Town(); if (name == "redstreet") Redstreet(); if (name == "labdream") Labdream(); if (name == "grove") Grove(); if (name == "cellblock") Cellblock(); if (name == "housedream") Housedream(); if (name == "d2") D2();
             if (name == "court") jurySeats = marks.Keys.Where(k => k.StartsWith("jury")).OrderBy(k => k).Select(k => new[] { marks[k].x, marks[k].z }).ToArray();
@@ -122,7 +123,7 @@ namespace WIS
         }
         Vehicle Bus()
         {
-            var n = G.prop("bus", 51.7, 0, -100); n.visible = false; var v = new Vehicle { obj = n, col = Solids.Add(new Solid { off = true }, true), doorA = n.part("door_a"), doorB = n.part("door_b") };
+            var n = G.prop("bus", 51.7, 0, -100); n.visible = false; var v = new Vehicle { obj = n, col = Solids.Add(new Solid { off = true }, true), doorA = n.part("door_a"), doorB = n.part("door_b"), yields = true };
             G.vehicles.Add(v); return v;
         }
         void Traffic()
@@ -130,16 +131,16 @@ namespace WIS
             var cars = new List<(Vehicle v, bool nb)>(); int i = 0;
             foreach (var (c, nb) in new[] { ("#a83a34", false), ("#4a74a0", true), ("#d8d0b0", false) })
             {
-                var n = G.prop("sedan", nb ? G.ROUTE.nb : G.ROUTE.sb, 0, nb ? 150 : -120 + i * 80, nb ? Math.PI : 0); n.tint(Space.Hex(c), "paint"); cars.Add((new Vehicle { obj = n, speed = 12 }, nb)); i++;
+                var n = G.prop("sedan", nb ? G.ROUTE.nb : G.ROUTE.sb, 0, nb ? 150 : -120 + i * 80, nb ? Math.PI : 0); n.tint(Space.Hex(c), "paint"); cars.Add((new Vehicle { obj = n, speed = 12, halfW = .92, halfL = 2.3, col = Solids.Add(new Solid { off = true, y1 = 1.4 }, true) }, nb)); i++;
             }
             updates.push(dt =>
             {
                 foreach (var (v, nb) in cars)
                 {
-                    if (v.obj.visible != trafficOn) v.obj.visible = trafficOn; if (!trafficOn) continue;
+                    if (v.obj.visible != trafficOn) v.obj.visible = trafficOn; v.col.off = !trafficOn; if (!trafficOn) continue;
                     double dir = nb ? -1 : 1, z = v.obj.position.z, x = v.obj.position.x, ahead = (P.pos.z - z) * dir, ba = (bus.obj.position.z - z) * dir;
-                    bool stop = ahead > 0 && ahead < 9 && Math.abs(P.pos.x - x) < 1.8 || bus.obj.visible && ba > 0 && ba < 16 && Math.abs(bus.obj.position.x - x) < 1;
-                    v.speed += Math.clamp((stop ? 0 : 12) - v.speed, -14 * dt, 3 * dt); z += dir * v.speed * dt; if (z > 190) z = -140; if (z < -140) z = 190; v.obj.position.z = z;
+                    bool stop = P.riding == null && v.InWay() || bus.obj.visible && ba > 0 && ba < 16 && Math.abs(bus.obj.position.x - x) < 1;
+                    v.speed += Math.clamp((stop ? 0 : 12) - v.speed, -14 * dt, 3 * dt); z += dir * v.speed * dt; if (z > 190) z = -140; if (z < -140) z = 190; v.obj.position.z = z; v.Block();
                 }
             });
         }

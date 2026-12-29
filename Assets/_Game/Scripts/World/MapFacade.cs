@@ -144,6 +144,8 @@ namespace WIS
     public class Vehicle
     {
         public Node obj; public Solid col; public double speed, max = 10, accel = 2.6; public double halfW = 1.3, halfL = 5.5;
+        /// <summary>Brakes for somebody standing in the road in front of it.</summary>
+        public bool yields;
         public Action<double, Vehicle> onUpdate; public Node doorA, doorB; public readonly List<Node> wheels = new List<Node>();
         double[][] path; int seg; Action arrived; bool stopAtEnd; double doorK; bool doorOpen;
         public void openDoor(bool on) { doorOpen = on; if (obj.visible) A.At("bus_door", obj.t.TransformPoint(new Vector3(-1.2f, 1.4f, -3.7f)), .6); }
@@ -164,7 +166,8 @@ namespace WIS
                 double rem = Math.hypot(g[0] - p.x, g[1] - p.z); for (int i = seg + 1; i < path.Length - 1; i++) rem += Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]);
                 if (stopAtEnd && rem < .5 && speed < 1.2) { End(true); goto done; }
                 double want = max; if (stopAtEnd) want = Math.min(want, Math.max(.8, Math.sqrt(2 * accel * Math.max(0, rem - .3))));
-                speed += Math.clamp(want - speed, -accel * 1.6 * dt, accel * dt);
+                bool block = yields && P.riding == null && InWay(); if (block) want = 0;
+                speed += Math.clamp(want - speed, -(block ? 14 : accel * 1.6) * dt, accel * dt);
                 double step = speed * dt, x = p.x, z = p.z;
                 while (step > 0 && g != null)
                 {
@@ -176,8 +179,18 @@ namespace WIS
             }
             done:
             foreach (var w in wheels) w.rotation.x += speed * dt / .4;
+            Block(); onUpdate?.Invoke(dt, this);
+        }
+        /// <summary>Is the player in the road just ahead?</summary>
+        public bool InWay()
+        {
+            var p = obj.position; double fx = Math.sin(obj.rotation.y), fz = Math.cos(obj.rotation.y), dx = P.pos.x - p.x, dz = P.pos.z - p.z, ahead = dx * fx + dz * fz;
+            return ahead > 0 && ahead < halfL + 6.5 && Math.abs(dx * fz - dz * fx) < halfW + .45;
+        }
+        /// <summary>Nobody walks through it: its box goes where it goes.</summary>
+        public void Block()
+        {
             if (col != null) { var p = obj.position; bool side = Math.abs(Math.sin(obj.rotation.y)) > .7; double hw = side ? halfL : halfW, hl = side ? halfW : halfL; col.box(p.x - hw, p.z - hl, p.x + hw, p.z + hl); }
-            onUpdate?.Invoke(dt, this);
         }
     }
 }

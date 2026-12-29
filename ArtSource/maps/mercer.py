@@ -1,4 +1,4 @@
-"""The Mercer house, 14 Maple Court. Ground floor you can walk; the second storey is only seen from outside."""
+"""The Mercer house, 14 Maple Court. One storey under a long roof, a garage on the side: what you see from the street is what you can walk through."""
 from math import pi, sin, cos
 import props as K, house as Hs
 from house import O, room, openings, solids, skin, gable, upwin, corners
@@ -17,21 +17,24 @@ def mercer(g, o=None):
     # ---------- outside
     if not o.get('noskin'):
         skin(g, 'x', -.06, 16.06, 12, 1, ops, 'siding'); skin(g, 'x', -.06, 16.06, 0, -1, ops, 'siding'); skin(g, 'z', -.06, 12.06, 0, -1, ops, 'siding'); skin(g, 'x', 16.06, 22.06, 12, 1, ops, 'siding'); skin(g, 'z', .94, 12.06, 22, 1, ops, 'siding'); skin(g, 'x', 16.06, 22.06, 1, -1, ops, 'siding'); skin(g, 'z', 0, 1, 16, 1, ops, 'siding')
-        U = [] ; 
-        for ax, a, b, l, s in (('x', -.06, 16.06, 12, 1), ('x', -.06, 16.06, 0, -1), ('z', -.06, 12.06, 0, -1), ('z', -.06, 12.06, 16, 1)): skin(g, ax, a, b, l, s, U, 'siding', 2.6, 5.2, base=None)
-        for z, s in ((12.06, 1), (-.06, -1)): lo, hi = min(z, z + s * .05), max(z, z + s * .05); g.box(-.1, 2.56, lo, 16.1, 2.74, hi, 'wood_white', '#a8a294')
-        corners(g, [(0, 12), (16, 12), (0, 0), (16, 0)], 0, 5.2); corners(g, [(22, 12), (22, 1)], 0, 2.6)
-        gable(g, 0, 0, 16, 12, 5.2, 2.7, 'x', .45); gable(g, 16, 1, 22.0, 12, 2.6, 1.5, 'z', .3)
-        for i, x in enumerate((2.5, 6.2, 11.0, 14.0)): upwin(g, x, 3.95, 12.06, 0, mat='win_lit_curtain' if i == 2 else 'win_curtain'); upwin(g, x, 3.95, -.06, pi, mat='win_dark')
-        upwin(g, -.06, 3.95, 6, -pi / 2, mat='win_dark'); upwin(g, -.06, 6.3, 6, -pi / 2, .6, .7, 'win_dark', False); upwin(g, 16.06, 6.3, 6, pi / 2, .6, .7, 'win_dark', False)
-        with g.at(5, 5.2, 5): g.box(-.4, .6, -.35, .4, 3.4, .35, 'brick'); g.box(-.48, 3.4, -.43, .48, 3.55, .43, 'concrete'); g.cyl(0, 3.55, 3.8, 0, .13, n=7, mat='rust')
+        # the eaves sit on a band just above the ceilings
+        E = 2.78; [skin(g, ax, a, b, l, s, [], 'siding', 2.6, E, base=None) for ax, a, b, l, s in (('x', -.06, 16.06, 12, 1), ('x', -.06, 16.06, 0, -1), ('z', -.06, 12.06, 0, -1), ('z', -.06, 12.06, 16, 1), ('x', 16.06, 22.06, 12, 1), ('z', .94, 12.06, 22, 1), ('x', 16.06, 22.06, 1, -1))]
+        for z, s in ((12.06, 1), (-.06, -1)): lo, hi = min(z, z + s * .04), max(z, z + s * .04); g.box(-.1, 2.56, lo, 16.1, E, hi, 'wood_white', '#a8a294')
+        corners(g, [(0, 12), (16, 12), (0, 0), (16, 0)], 0, E); corners(g, [(22, 12), (22, 1)], 0, E)
+        gable(g, 0, 0, 16, 12, E, 2.75, 'x', .45); gable(g, 16.0, 1, 22.0, 12, E - .04, 1.35, 'z', .3, ends=False); [g.poly([(16 if q > 0 else 22.06, E - .04, z), (22.06 if q > 0 else 16, E - .04, z), (19, E + 1.31, z)], [(0, 0), (3.5, 0), (1.75, .8)], 'siding') for z, q in ((12.06, 1), (.94, -1))]
+        # louvres in the gable ends
+        for x, r in ((-.06, -pi / 2), (16.06, pi / 2)):
+            with g.at(x, 4.35, 6, r): g.box(-.42, -.40, 0, .42, .40, .03, 'wood_white', '#a8a294', skip='n'); g.quad((-.34, -.32, .034), (.34, -.32, .034), (.34, .32, .034), (-.34, .32, .034), 'corrugated', '#5a5c54', sub=9)
+        with g.at(5, E, 5): g.box(-.4, 1.6, -.35, .4, 3.7, .35, 'brick'); g.box(-.48, 3.7, -.43, .48, 3.85, .43, 'concrete'); g.cyl(0, 3.85, 4.1, 0, .13, n=7, mat='rust')
+        # gutters along the eaves, and the pipe down
+        for z, s in ((12.52, 1), (-.52, -1)): g.box(-.42, 2.50, min(z, z + s * .1), 16.42, 2.60, max(z, z + s * .1), 'wood_white', '#9a9688')
         # the porch
         g.box(7.3, 0, 12.06, 10.7, .16, 14.0, 'wood_grey', '#9a9080'); g.box(8.2, 0, 14.0, 9.8, .08, 14.35, 'concrete'); 
         for x in (7.45, 10.55):
             for z in (13.85, 12.2): g.box(x - .07, .16, z - .07, x + .07, 2.45, z + .07, 'wood_white', '#b0ac9c', solid=z > 13); g.box(x - .11, .16, z - .11, x + .11, .30, z + .11, 'wood_white', '#b0ac9c'); g.box(x - .11, 2.33, z - .11, x + .11, 2.45, z + .11, 'wood_white', '#b0ac9c')
             for i in range(8): zz = 12.42 + i * .18; g.box(x - .02, .22, zz - .02, x + .02, .95, zz + .02, 'wood_white', '#b0ac9c', skip='ud')
             g.box(x - .04, .92, 12.2, x + .04, .99, 13.85, 'wood_white', '#b0ac9c'); g.solid(x - .08, 12.1, x + .08, 13.95, 0, 1)
-        g.box(7.25, 2.45, 12.06, 10.75, 2.62, 14.05, 'wood_white', '#a8a294'); gable(g, 7.3, 12.0, 10.7, 14.0, 2.62, .75, 'z', .2)
+        g.box(7.25, 2.45, 12.06, 10.75, 2.62, 14.05, 'wood_white', '#a8a294'); gable(g, 7.3, 10.3, 10.7, 14.0, 2.72, .72, 'z', .2, ends=False); g.box(7.25, 2.62, 13.9, 10.75, 2.74, 14.05, 'wood_white', '#a8a294'); g.poly([(7.2, 2.72, 14.02), (10.8, 2.72, 14.02), (9, 3.46, 14.02)], [(0, 0), (2.1, 0), (1.05, .44)], 'siding')
         with g.at(9, 2.45, 13): K.ceilinglamp(g, 0)
         g.pic(8.2, 1.62, 12.075, .26, .16, 0, 'plain', '#2a2a26'); g.text(8.2, 1.62, 12.08, .20, '14', 0, '#d8c890'); g.quad((8.55, .172, 13.0), (9.45, .172, 13.0), (9.45, .172, 12.45), (8.55, .172, 12.45), 'carpet_brown', '#8a8070')
         with g.at(10.1, .16, 12.6): pumpkin(g, .17, lit=True)
@@ -39,15 +42,17 @@ def mercer(g, o=None):
         # garage door
         for i in range(4): g.box(16.55, .04 + i * .55, 12.06, 21.45, .56 + i * .55, 12.10, 'wood_white', '#a8a698', skip='n')
         g.box(16.45, 0, 12.06, 16.55, 2.3, 12.13, 'wood_white', '#8a8678'); g.box(21.45, 0, 12.06, 21.55, 2.3, 12.13, 'wood_white', '#8a8678'); g.box(16.45, 2.24, 12.06, 21.55, 2.36, 12.13, 'wood_white', '#8a8678')
-        g.box(12, 0, -1.6, 14.5, .12, -.06, 'concrete'); g.tube([(16.15, 5.1, 12.12), (16.15, .3, 12.12), (16.15, .1, 12.4)], .045, 5, 'metal', '#8a887c')
+        g.box(12, 0, -1.6, 14.5, .12, -.06, 'concrete'); g.tube([(16.2, 2.52, 12.56), (16.2, 2.38, 12.2), (16.2, .3, 12.14), (16.2, .1, 12.4)], .045, 5, 'metal', '#8a887c')
         with g.at(5.9, 0, 12.1): g.box(-.35, .25, 0, .35, .95, .25, 'metal', '#74766e')
         for x, w in ((2.5, 3.2), (13.6, 3.0)):
             with g.at(x, 0, 12.75): K.bush(g, w, .85, .8, '#b0b0b0')
-        with g.at(5.1, 0, 12.7): K.bush(g, 1.1, 1.25, .8, '#909890')
+        with g.at(4.82, 0, 12.7): K.bush(g, .95, 1.25, .8, '#909890')
     if o.get('shell'):
         g.solid(0, 0, 22, 12, 0, 4)
         with g.part('win_copy%d' % o['shell'], 0, 0, 0, kind='housewin', house='copy'): [g.pic(x, 1.45, 12.10, w, 1.1, 0, 'win_curtain') for x, w in ((2.5, 1.4), (11.3, 1.1), (14.2, 1.3))]
-        g.quad((8.5, .16, 12.09), (9.5, .16, 12.09), (9.5, 2.1, 12.09), (8.5, 2.1, 12.09), 'door_green', fit=True, sub=1.2); return
+        g.quad((8.5, .16, 12.09), (9.5, .16, 12.09), (9.5, 2.1, 12.09), (8.5, 2.1, 12.09), 'door_green', fit=True, sub=1.2)
+        with g.at(9, .16, 12.09): g.knob(.42, .97, 0, 1)
+        return
     # ---------- Ray's room
     with g.at(.68, 0, 10.72, pi): K.bed(g, 1.08, 2.2, 'blanket', '#6a7488', messy=True)
     with g.at(1.47, 0, 11.68, pi): K.drawers(g, .44, .42, .55, 2)
@@ -57,7 +62,7 @@ def mercer(g, o=None):
     with g.at(4.2, 0, 11.55, pi):
         K.table(g, 1.42, .66, .76, 'wood', t=.05); 
         with g.at(.42, 0, .02): K.drawers(g, .42, .56, .70, 3, mat='wood', front='drawer', solid=False)
-        g.box(.36, .76, -.10, .62, .765, .10, 'plain', '#b8b49c'); g.quad((-.30, .763, .12), (.02, .763, .16), (.05, .763, -.06), (-.27, .763, -.10), 'newspaper', fit=True); g.pic(.48, .87, -.16, .19, .22, 0, 'photos', rx=-.2); g.box(.38, .76, -.19, .58, .775, -.13, 'wood_dark')
+        g.box(.36, .76, -.10, .62, .765, .10, 'plain', '#b8b49c'); g.quad((-.30, .763, .12), (.02, .763, .16), (.05, .763, -.06), (-.27, .763, -.10), 'newspaper', fit=True); g.pic(.48, .87, -.16, .19, .22, 0, 'photo_lake', rx=-.2); g.box(.38, .76, -.19, .58, .775, -.13, 'wood_dark')
         with g.at(-.50, .76, -.15): K.tablelamp(g, 0, '#7a8a70', '#3a4038')
         with g.at(-.12, .76, -.17, .3): camera(g)
         K._shelffill(g, .32, .76, .22, .1, 'books') if False else [g.box(.02 + i * .04, .76, -.28, .055 + i * .04, .96 - (i % 3) * .02, -.12, 'cloth', c) for i, c in enumerate(('#7a2c24', '#2c4a5c', '#8a7434', '#3c4c34', '#5a3c54'))]
@@ -66,7 +71,7 @@ def mercer(g, o=None):
         K.drawers(g, 1.3, .52, .82, 3, 2)
         with g.at(.05, .82, 0): K.tv(g, 'owen', .52, console=False)
         g.box(-.55, .82, -.12, -.38, .84, .10, 'plain', '#8a2a20'); g.cyl(-.46, .84, .95, -.02, .035, n=7, mat='plain', tint='#a83a2a')
-    g.pic(.075, 1.62, 10.25, .72, .98, pi / 2, 'poster_moon'); g.pic(.075, 1.72, 9.25, .52, .70, pi / 2, 'poster_band', rx=0); g.pic(4.925, 1.55, 9.6, .5, .4, -pi / 2, 'photos'); g.pic(4.925, 1.52, 10.6, .45, .55, -pi / 2, 'poster_missing') if day >= 5 else None
+    g.pic(.075, 1.62, 10.25, .72, .98, pi / 2, 'poster_moon'); g.pic(.075, 1.72, 9.25, .52, .70, pi / 2, 'poster_band', rx=0); g.pic(4.925, 1.55, 9.6, .46, .38, -pi / 2, 'photo_dog'); g.pic(4.925, 1.52, 10.6, .45, .55, -pi / 2, 'poster_missing') if day >= 5 else None
     closet(g, 2.6, 7.07, 1.2, 'wood_white'); K.curtains.__call__ if False else None
     with g.at(2.5, .84, 11.93, pi): K.curtains(g, 1.4, 1.26, tint='#4a5468', gap=.62)
     with g.at(2.6, 0, 9.3): K.rug(g, 1.9, 1.7, 'carpet_grey', '#8a7a9a')
@@ -104,12 +109,12 @@ def mercer(g, o=None):
     g.box(4.3, 1.1, .06, 4.34, 1.14, .14, 'metal'); g.box(4.1, .62, .07, 4.5, 1.12, .11, 'cloth', '#8aa0a0'); g.quad((1.05, .014, 1.6), (1.7, .014, 1.6), (1.7, .014, .8), (1.05, .014, .8), 'carpet_blue', '#8ab0b0'); hamper(g, 4.55, 1.35)
     A('bath_mirror', 2.35, .3, 1.5)
     # ---------- hall
-    for z, w, h, p in ((6.55, .42, .34, 'photos'), (2.55, .34, .42, 'photos'), (10.2, .42, .34, 'photos'), (11.0, .3, .38, 'painting')): K.frame(g, 6.935, 1.55, z, w, h, -pi / 2, p)
-    K.frame(g, 5.065, 1.55, 10.6, .5, .4, pi / 2, 'painting'); 
+    for z, w, h, p in ((6.55, .46, .38, 'photo_kids'), (2.55, .34, .43, 'photo_school'), (10.2, .46, .38, 'photo_family'), (11.0, .34, .43, 'art_flowers')): K.frame(g, 6.935, 1.55, z, w, h, -pi / 2, p)
+    K.frame(g, 5.065, 1.55, 10.6, .64, .50, pi / 2, 'art_barn'); 
     with g.at(5.28, 0, 10.6, pi / 2): K.table(g, .8, .3, .72, 'wood_dark', t=.04); K.tablelamp(g, .72, '#c8a878', '#5a4a3a')
     with g.at(6, 0, 6.0): g.quad((-.45, .010, 5.4), (.45, .010, 5.4), (.45, .010, -5.2), (-.45, .010, -5.2), 'carpet_red', '#a09080')
     with g.at(6, 0, 6): K.ceilinglamp(g, H)
-    g.pic(6, 1.5, .075, .7, .9, 0, 'painting'); g.box(5.6, 1.6, 11.88, 6.4, 1.66, 11.93, 'wood_dark'); [coat(g, 5.75 + i * .25, 11.84, c) for i, c in enumerate(('#4a3a2a', '#6a2a24', '#3a4a5a'))]; g.light('hall', 6, 2.3, 6, '#ffe0b0', .75, 7, (5, 0, 0, 7, 2.7, 12))
+    K.frame(g, 6, 1.55, .07, .70, .90, 0, 'art_birches'); g.box(5.6, 1.6, 11.88, 6.4, 1.66, 11.93, 'wood_dark'); [coat(g, 5.75 + i * .25, 11.84, c) for i, c in enumerate(('#4a3a2a', '#6a2a24', '#3a4a5a'))]; g.light('hall', 6, 2.3, 6, '#ffe0b0', .75, 7, (5, 0, 0, 7, 2.7, 12))
     # ---------- kitchen
     with g.at(8.75, 0, .37): K.cabinet(g, 3.28, .62, .94, 6)
     with g.at(11.82, 0, .37): K.cabinet(g, 1.18, .62, .94, 2)
@@ -130,13 +135,13 @@ def mercer(g, o=None):
         g.box(-.17, -.17, 0, .17, .17, .03, 'wood_dark')
         g.pic(0, 0, .035, .3, .3, 0, 'clock')
     with g.at(15.55, 0, 5.9, -pi / 2): K.cabinet(g, 1.3, .5, .92, 2, 'cabinet', '#a08a6a', 'wood'); K.bookshelf(g, 1.2, .8, .26, 2) if False else None
-    [K.plate(g, 15.7, .93 + i * .02, 5.6, .13) for i in range(3)]; K.frame(g, 15.93, 1.5, 6.1, .4, .5, -pi / 2, 'painting')
+    [K.plate(g, 15.7, .93 + i * .02, 5.6, .13) for i in range(3)]; K.frame(g, 15.93, 1.55, 6.1, .44, .55, -pi / 2, 'art_fruit')
     with g.at(9.5, 1.0, .07): K.curtains(g, 1.4, 1.05, tint='#a08a4a', gap=.7)
     with g.at(12, 0, 4.25): pendant(g, H, 1.75)
     with g.at(9.0, 0, 3.4): K.ceilinglamp(g, H)
-    broom(g, 7.35, .35); g.quad((12.5, .012, 1.2), (13.5, .012, 1.2), (13.5, .012, .5), (12.5, .012, .5), 'carpet_brown', '#7a7060')
+    broom(g, 15.45, .24); g.quad((12.5, .012, 1.2), (13.5, .012, 1.2), (13.5, .012, .5), (12.5, .012, .5), 'carpet_brown', '#7a7060')
     with g.at(7.35, 0, 6.3, pi / 2): K.bin_(g)
-    [A(*q) for q in (('fridge', 14.4, .86, 1.3, 1.5), ('counter', 8.3, .5, 1.0), ('sink', 9.5, .4, 1.0), ('stove', 10.8, .4, 1.0, 1.3), ('table', 12, 4.25, .8, 1.9), ('bulbdrawer', 11.9, .5, .85), ('calendar', 15.9, 5, 1.55), ('broom', 7.35, .35, .8))]
+    [A(*q) for q in (('fridge', 14.4, .86, 1.3, 1.5), ('counter', 8.3, .5, 1.0), ('sink', 9.5, .4, 1.0), ('stove', 10.8, .4, 1.0, 1.3), ('table', 12, 4.25, .8, 1.9), ('bulbdrawer', 11.9, .5, .85), ('calendar', 15.9, 5, 1.55), ('broom', 15.45, .35, .8))]
     # ---------- living room
     with g.at(7.62, 0, 10.5, pi / 2): K.couch(g, 2.3, tint='#a89c80', cushions=3); g.quad((-.5, .885, -.24), (.3, .885, -.24), (.3, .885, -.44), (-.5, .885, -.44), 'quilt', '#c89a70'); g.quad((-.5, .50, -.13), (.3, .50, -.13), (.3, .89, -.235), (-.5, .89, -.235), 'quilt', '#c89a70')
     with g.at(9.9, 0, 10.5, pi / 2): K.table(g, 1.1, .6, .40, 'wood_dark', t=.06, shelf=True); g.quad((-.35, .405, .15), (-.05, .405, .18), (-.02, .405, -.12), (-.32, .405, -.15), 'magazine', fit=True); K.cup(g, .3, .40, .05, '#8a5a3a'); g.cyl(.12, .40, .425, -.1, .07, .08, 8, 'plain', '#5a4a34'); g.box(-.4, .17, -.15, -.05, .21, .15, 'newspaper')
@@ -148,7 +153,7 @@ def mercer(g, o=None):
     with g.at(9.9, 0, 9.9): K.rug(g, 2.7, 2.9, 'carpet_red', '#b0a090')
     with g.at(8.0, 0, 7.24): K.bookshelf(g, 1.0, 1.5, .3, 4) if False else None
     with g.at(12.28, 0, 11.70, pi): None
-    K.frame(g, 7.07, 1.62, 10.5, .95, .62, pi / 2, 'painting'); [K.frame(g, 12.43, 1.62 - .1 * (i % 2), 9.0 + i * .36, .24, .30, -pi / 2, 'photos') for i in range(2)]; 
+    K.frame(g, 7.07, 1.62, 10.5, 1.0, .66, pi / 2, 'art_lake'); [K.frame(g, 12.43, 1.62 - .1 * (i % 2), 9.0 + i * .36, .25, .31, -pi / 2, ('photo_sarah', 'photo_lake')[i]) for i in range(2)]; 
     with g.at(11.3, .84, 11.93, pi): K.curtains(g, 1.1, 1.26, tint='#7a5a3a', gap=.55)
     with g.at(9.8, 0, 9.5): K.ceilinglamp(g, H)
     with g.at(10.55, 0, 11.62, pi): K.chair(g, 'wood_dark', seat='#7a4a34') if False else None
@@ -157,12 +162,12 @@ def mercer(g, o=None):
     [A(*q) for q in (('phone', 11.98, 7.4, .8, 1.5), ('tv_living', 12.0, 10.3, .85, 2.6), ('couch', 7.8, 10.5, .6, 1.3), ('umbrella', 8.7, 11.6, .5))]
     # ---------- parents
     with g.at(14.15, 0, 10.72, pi): K.bed(g, 2.0, 2.24, 'quilt', '#9a8a98', pillows=2)
-    with g.at(15.60, 0, 8.0, -pi / 2): K.drawers(g, 1.5, .5, .98, 4, 2, front='drawer'); g.box(-.55, .98, -.12, -.3, 1.08, .06, 'wood_red'); g.box(.2, .98, -.19, .8 - .15, 1.5, -.17, 'mirror', fit='s'); g.pic(-.05, 1.09, .0, .16, .2, 0, 'photos', rx=-.15); [g.lathe([(.025, .98), (.03, 1.04), (.012, 1.07), (.015, 1.10)], 6, 'plain', c, .3 + i * .1, .1) for i, c in enumerate(('#8a6a7a', '#a8906a'))]
+    with g.at(15.60, 0, 8.0, -pi / 2): K.drawers(g, 1.5, .5, .98, 4, 2, front='drawer'); g.box(-.55, .98, -.12, -.3, 1.08, .06, 'wood_red'); g.box(.2, .98, -.19, .8 - .15, 1.5, -.17, 'mirror', fit='s'); g.pic(-.05, 1.09, .0, .16, .2, 0, 'photo_sarah', rx=-.15); [g.lathe([(.025, .98), (.03, 1.04), (.012, 1.07), (.015, 1.10)], 6, 'plain', c, .3 + i * .1, .1) for i, c in enumerate(('#8a6a7a', '#a8906a'))]
     for x in (12.82, 15.55):
         with g.at(x, 0, 11.65, pi): K.drawers(g, .42, .42, .52, 2); K.tablelamp(g, .52)
     with g.at(14.15, .84, 11.93, pi): K.curtains(g, 1.3, 1.26, tint='#7a6a74', gap=.6)
     with g.at(14.2, 0, 9.3): K.ceilinglamp(g, H); K.rug(g, 2.2, .9, 'carpet_brown') if False else None
-    K.frame(g, 14.2, 1.7, 7.07, .5, .62, 0, 'photos'); g.box(13.0, 1.0, 7.07, 13.3, 1.5, 7.10, 'plain', '#5a3a24'); suitcase(g, 12.85, 7.38); A('parents_door', 12.45, 8.2, 1.2); A('parents_bed', 14.1, 10.6, .6, 1.8)
+    K.frame(g, 14.2, 1.7, 7.07, .5, .62, 0, 'photo_wedding'); g.box(13.0, 1.0, 7.07, 13.3, 1.5, 7.10, 'plain', '#5a3a24'); suitcase(g, 12.85, 7.38); A('parents_door', 12.45, 8.2, 1.2); A('parents_bed', 14.1, 10.6, .6, 1.8)
     # ---------- garage
     with g.at(18.3, 0, 6.8, 0): K.car(g, '#4a5a64')
     g.box(21.88, 1.0, 1.55, 21.94, 2.0, 3.40, 'pegboard'); 

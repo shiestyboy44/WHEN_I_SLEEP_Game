@@ -479,11 +479,14 @@ public partial class Story
         sp.intensity = 2.6;
         sp.angle = .3;
         sp.tint = Space.Hex(0xe8f0ff);
-        var t = 0.0;
+        double t = 0, pin = 0;   // pin: how far the tower's searchlight has found him
+        var pinned = false;
         G.map.updates.push(dt => {
             t += dt;
-            sp.position.set(Math.sin(t * .35) * 14, 18, Math.cos(t * .27) * 9 - 2);
-            sp.target.position.set(Math.sin(t * .35 + .8) * 10, 0, Math.cos(t * .27 + .5) * 7);
+            pin += ((pinned ? 1 : 0) - pin) * Math.min(1, dt * 1.6);
+            double a = Math.sin(t * .35) * 14, b = Math.cos(t * .27) * 9 - 2, c = Math.sin(t * .35 + .8) * 10, d = Math.cos(t * .27 + .5) * 7;
+            sp.position.set(a + (33 - a) * pin, 18 - 5 * pin, b + (10 - b) * pin);
+            sp.target.position.set(c + (17.9 - c) * pin, 1.1 * pin, d + (1.5 - d) * pin);
         });
         await G.fade(1, 1400);
         G.task("edge", "Get to the far edge of the roof.");
@@ -492,26 +495,89 @@ public partial class Story
             G.whisper("(far below) He's on the roof! D-block roof!", 2800);
         }, 5000);
         var e = G.map.anchors["edge"];
-        await G.waitNear(e.x, e.z, 2.2);
+        await G.waitNear(e.x, e.z, 4.8);
         G.done("edge");
         G.busy++;
         G.lockMove = true;
-        G.lookEase(200, -18, .02, 1600);
-        await sl(1700);
+        // seen from behind now: an old man in orange, going to the place where the wall is down, and the town beyond it
+        double k = 0, x0 = Math.min(P.pos.x, 14.2), z0 = P.pos.z, gx = 17.5, gz = 1.5;
+        double ease(double q) { q = Math.clamp(q, 0, 1); return q * q * (3 - 2 * q); }
+        var me = G.spawn("me", C.owenOld, x0, z0, PI / 2);
+        me.solid = false;
+        me.speed = Math.hypot(gx - x0, gz - z0) / 7.5;
+        G.map.updates.push(dt => k += dt);
+        G.camOverride = cam => {
+            var q = ease(k / 9);
+            cam.position.set(9.2 + q * 2.4, 4.6 - q * .7, 4.4 - q * .9);
+            cam.lookAt(24, -.6 - q * .2, -.6);
+            cam.fov = 54 - q * 8;
+        };
+        await me.GoTo(gx, gz);
+        await sl(700);
+        // what he sees from there
+        me.p.g.visible = false;
+        P.pos.set(gx, 0, gz);
+        G.camOverride = null;
+        G.lookEase(200, -18, -.05, 50);
+        await sl(1100);
         await note("From up here you can see all the way to Halbrook. Route 9. The red light on top of First Church.\nMaple Court would be just past it, where the lights stop.");
         await note("Thirty years, and they never came back. Not the man. Not the woman. Not even the boy.\nIt was so quiet. That was the worst part.");
-        await choose(new[] { "(Close your eyes.)" });
-        // up onto the ledge; then nothing
-        for (var i = 0; i < 26; i++) {
-            G.eye = 1.62 + i * .045;
-            P.pitch = Math.max(-.12, P.pitch - .006);
-            await sl(30);
+        // and from out where there is nothing to stand on. they have found the stairs, and the light has found him
+        k = 0;
+        pinned = true;
+        me.p.g.visible = true;
+        for (var i = 0; i < 2; i++) {
+            var id = "roofguard" + i;
+            var g = G.spawn(id, "guard", -12.6 + i * 1.6, -9.6 + i * .6, PI / 2);
+            g.solid = false;
+            g.speed = 2.2;
+            double ex = -3.5 + i * 2.2, ez = -4.6 + i * 1.9;
+            JS.Run(async () => {
+                await G.walkTo(id, ex, ez);
+                g.anim = "search";
+                g.FaceTo(gx, gz);
+            });
         }
-        await sl(900);
+        G.camOverride = cam => {
+            var q = ease(k / 12);
+            cam.position.set(21.6 - q * .9, 1.85 + q * .1, 3.7 - q * .5);
+            cam.lookAt(16.6, 1.42, .95);
+            cam.fov = 46 - q * 6;
+        };
+        await sl(3200);
+        await choose(new[] { "(Close your eyes.)" });
+        // up onto the footing of the wall, and Halbrook on the other side of the dark
+        k = 0;
+        me.anim = "step_up";
+        A.step(true);
+        G.map.updates.push(dt => {
+            if (!me.p.g.visible) return;
+            me.p.g.position.set(gx + .60 * ease((k - .3) / 1.3), .47 * ease((k - .55) / 1.0), gz);
+        });
+        G.camOverride = cam => {
+            var q = ease(k / 7);
+            cam.position.set(13.6 + q * 1.3, 3.15 - q * .2, 3.1 - q * .7);
+            cam.lookAt(24, -.35 + q * .25, -.7);
+            cam.fov = 50 - q * 7;
+        };
+        await sl(1700);
+        me.anim = "edge";
+        A.siren(false);
+        await sl(3600);
+        // his eyes. the town, for as long as they stay open
+        me.p.g.visible = false;
+        P.pos.set(gx + .6, 0, gz);
+        G.eye = 1.62 + .47;
+        G.camOverride = null;
+        G.lookEase(200, -18, .015, 50);
+        await sl(1500);
+        await G.fade(0, 2600);
+        // nothing after this is shown
         A.siren(false);
         G.setRain(false);
         G.cut();
         A.amb("none");
+        G.despawn("me");
         await sl(3000);
         A.click();
         await say("WHBK RADIO", "—and that's 6:47 here on WHBK, Halbrook's home for the hits.");

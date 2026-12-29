@@ -43,7 +43,7 @@ Shader "WIS/Held"
                 // lit from where the player stands, with a little light of its own so the hands always read
                 float3 L = WisLight(_WorldSpaceCameraPos, n, _WisHeldSky.x, 0.45) * 0.92 + _WisHeldLight.rgb;
                 o.col = float4(v.col.rgb * _Color.rgb * lerp(min(L, 1.4), 1, saturate(_Glow)), _Alpha);
-                o.fog = 0;
+                o.fog = 0; o.dark = 1;
                 return o;
             }
             float4 frag(WisOut i) : SV_Target

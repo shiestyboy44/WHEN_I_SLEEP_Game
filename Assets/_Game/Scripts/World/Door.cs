@@ -46,7 +46,7 @@ namespace WIS
         void Pose()
         {
             if (slides) transform.localPosition = at + shut * Vector3.left * (1.25f * k);
-            else transform.localRotation = shut * Quaternion.Euler(0, -swing * 98 * k, 0);
+            else transform.localRotation = shut * Quaternion.Euler(0, -swing * 91 * k, 0);
         }
     }
 }

@@ -142,6 +142,7 @@ public partial class Story
         var m = G.map; var bus = m.bus; var sb = dir == "sb"; var lane = sb ? G.ROUTE.sb : G.ROUTE.nb;
         var zA = sb ? 28.9 : SZ + 18.1; var zB = sb ? SZ + 19.9 : 35.1; var z0 = sb ? -70 : 175; var z1 = sb ? 185 : -150;
         bus.obj.visible = true;
+        bus.col.off = false;
         bus.obj.position.set(lane, 0, z0);
         bus.obj.rotation.y = sb ? 0 : PI;
         bus.openDoor(false);
@@ -161,7 +162,6 @@ public partial class Story
         await G.drive(bus, new[] { new double[] { lane, z0 }, new double[] { lane, zA } }, new Opt { speed = 11 });
         A.hiss();
         bus.openDoor(true);
-        bus.col.off = false;
         Pt doorW() => bus.doorPoint();
         await promise(res => once("busdoor", "Get on the bus", async () => {
             G.done("buswait");
@@ -189,6 +189,7 @@ public partial class Story
             G.alight(sb ? 48.9 : 59.0, sb ? zB + 3.75 : zB - 3.75, sb ? -PI / 2 : PI / 2);
             P.pitch = 0;
             G.despawn("busChild");
+            bus.col.off = false;
             await G.fade(1, 400);
             res();
         }, new Opt { at = () => (new Pt { x = P.pos.x, z = P.pos.z, r = 5 }), any = true, riding = true, pri = 2 }));
@@ -196,6 +197,7 @@ public partial class Story
         bus.openDoor(false);
         then(G.drive(bus, new[] { new double[] { lane, zB }, new double[] { lane, z1 } }, new Opt { speed = 12, stop = false }), () => {
             bus.obj.visible = false;
+            bus.col.off = true;
             A.engine(0);
             bus.onUpdate = null;
             each(new[] { "driver", "rider1", "rider2" }, id => G.despawn(id));

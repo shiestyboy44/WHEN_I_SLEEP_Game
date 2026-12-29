@@ -126,6 +126,11 @@ def _(t): return add(add(ARMS, breathe(t)), P(UpperArm_L=(4, 22, 0), UpperArm_R=
 @clip('type', 24)
 def _(t): a = S(TAU * 3 * t); return add(add(SIT, breathe(t)), P(Spine=(8, 0, 0), UpperArm_=(34, 2, 0), Forearm_L=(62 + 4 * a, 0, 14), Forearm_R=(62 - 4 * a, 0, -14), Hand_=(-6, 0, 0), Neck=(6, 0, 0), Head=(8, 0, 3 * S(TAU * t))))
 
+@clip('step_up', 24, False)   # one foot up on a low wall, then the weight, then the other foot; the story moves the ground
+def _(t): a = sm(t / .34) * (1 - sm((t - .38) / .42)); b = sm((t - .46) / .22) * (1 - sm((t - .72) / .26)); return add(add(ARMS, breathe(t)), P(Thigh_L=(66 * a, 0, 0), Shin_L=(-74 * a, 0, 0), Foot_L=(10 * a, 0, 0), Thigh_R=(-14 * a * sm((t - .2) / .3) + 44 * b, 0, 0), Shin_R=(-66 * b, 0, 0), Hips=(4 * a, 0, 0), Spine=(5 + 10 * a, 0, 0), Neck=(6, 0, 0), Head=(10 - 6 * a, 0, 0), UpperArm_L=(-10 * a, 8 * a, 0), UpperArm_R=(20 * a, 10 * a, 0), Forearm_=(14, 0, 0)))
+@clip('edge', 90)   # standing at the end of something, very still, looking out
+def _(t): w = S(TAU * t); return add(add(ARMS, breathe(t, 1.8)), P(Hips=(0, 0, 1.2 * w), Spine=(3, 0, 0), Neck=(2, 0, 0), Head=(-3 + 1.5 * S(TAU * t + .7), 2, 0), UpperArm_=(2, 7 + 1.2 * w, 0), Forearm_=(7, 0, 0), pos=(.006 * w, 0, 0)))
+
 UPB = ('Hips', 'Spine', 'Chest', 'Neck', 'Head')
 def quat(b, v):
     f, o, w = v; side = b[-2:]

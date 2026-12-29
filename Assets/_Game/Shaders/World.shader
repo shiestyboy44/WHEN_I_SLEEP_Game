@@ -48,7 +48,7 @@ Shader "WIS/World"
                 float3 L = WisLight(wp, n, sky, _Wrap); L *= min(1, 1.5 / max(0.01, max(L.r, max(L.g, L.b))));     // bright, but it keeps its colour
                 L = lerp(L, max(1, _Glow), glow);
                 o.col = float4(v.col.rgb * _Color.rgb * L, _Alpha * _Color.a);
-                o.fog = WisFogAmount(wp) * _FogK;
+                o.fog = WisFogAmount(wp) * _FogK; o.dark = WisTunnelDark(wp);
                 return o;
             }
             float4 frag(WisOut i) : SV_Target
@@ -57,8 +57,8 @@ Shader "WIS/World"
                 if (_Cut > 0) clip(t.a - _Cut);
                 float3 c = t.rgb * i.col.rgb;
                 float a = (_Cut > 0 ? 1 : t.a) * i.col.a;
-                if (_Dst == 1) return float4(c * a * (1 - i.fog), a);     // additive light fades out in fog
-                return float4(lerp(c, _WisFogCol.rgb, i.fog), a);
+                if (_Dst == 1) return float4(c * a * (1 - i.fog) * i.dark, a);     // additive light fades out in fog
+                return float4(lerp(c, _WisFogCol.rgb, i.fog) * i.dark, a);
             }
             ENDHLSL
         }

@@ -23,10 +23,10 @@ namespace WIS
 
         // how this one stands and walks when the story doesn't say
         static readonly Dictionary<string, string> Idle = new Dictionary<string, string> {
-            { "ray", "idle_tired" }, { "ray_work", "idle_tired" }, { "ray_pajama", "idle_tired" }, { "dad", "idle_tired" }, { "sarah", "idle_kid" }, { "kid", "idle_kid" }, { "ray_kid", "idle_kid" },
+            { "ray", "idle_tired" }, { "ray_work", "idle_tired" }, { "ray_pajama", "idle_tired" }, { "ray_old", "idle_tired" }, { "dad", "idle_tired" }, { "sarah", "idle_kid" }, { "kid", "idle_kid" }, { "ray_kid", "idle_kid" },
             { "man", "stare" }, { "woman", "stare" }, { "child", "stare" }, { "ruiz", "arms_folded" }, { "guard", "arms_folded" }, { "bailiff", "arms_folded" }, { "muldoon_blanket", "hold_hands" } };
         static readonly Dictionary<string, string> Walk = new Dictionary<string, string> {
-            { "sarah", "walk_kid" }, { "kid", "walk_kid" }, { "ray_kid", "walk_kid" }, { "child", "walk_kid" }, { "dad", "walk_tired" }, { "abernathy", "walk_tired" }, { "muldoon", "walk_tired" }, { "rider_old", "walk_tired" }, { "ray", "walk_tired" }, { "man", "walk_creep" }, { "woman", "walk_creep" }, { "muldoon_blanket", "walk_blanket" }, { "officer", "search" } };
+            { "sarah", "walk_kid" }, { "kid", "walk_kid" }, { "ray_kid", "walk_kid" }, { "child", "walk_kid" }, { "dad", "walk_tired" }, { "abernathy", "walk_tired" }, { "muldoon", "walk_tired" }, { "rider_old", "walk_tired" }, { "ray", "walk_tired" }, { "ray_old", "walk_tired" }, { "man", "walk_creep" }, { "woman", "walk_creep" }, { "muldoon_blanket", "walk_blanket" }, { "officer", "search" } };
         static readonly HashSet<string> Stern = new HashSet<string> { "kessler", "ruiz", "officer", "dad", "judge", "prosecutor", "bailiff", "guard" };
 
         /// <summary>Which clip suits what they're doing right now.</summary>

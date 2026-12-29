@@ -88,7 +88,7 @@ namespace WIS
         /// <summary>One of the army trucks of the last night.</summary>
         public static Vehicle addTruck()
         {
-            var n = prop("army_truck", 56.3, 0, 140); var v = new Vehicle { obj = n, halfW = 1.3, halfL = 3.6, col = Solids.Add(new Solid { off = true }, true) }; foreach (var w in new[] { "wheel_f", "wheel_b", "wheel_m" }) { var q = n.part(w); if (q) v.wheels.Add(q); }
+            var n = prop("army_truck", 56.3, 0, 140); var v = new Vehicle { obj = n, halfW = 1.3, halfL = 3.6, yields = true, col = Solids.Add(new Solid(), true) }; foreach (var w in new[] { "wheel_f", "wheel_b", "wheel_m" }) { var q = n.part(w); if (q) v.wheels.Add(q); }
             vehicles.Add(v); return v;
         }
 

@@ -271,6 +271,18 @@
    "start": 2083,
    "end": 2107,
    "loop": true
+  },
+  {
+   "name": "step_up",
+   "start": 2111,
+   "end": 2135,
+   "loop": false
+  },
+  {
+   "name": "edge",
+   "start": 2139,
+   "end": 2229,
+   "loop": true
   }
  ]
 }
