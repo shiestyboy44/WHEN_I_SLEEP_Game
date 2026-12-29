@@ -1,0 +1,1 @@
+{"name":"papers","anchors":{},"spawns":{"top":{"p":[0.0,0.0,1.5],"yaw":0}},"zones":{},"lights":[{"name":"lamp","p":[-0.4,1.9,-0.3],"color":"#ffe0b0","i":1.25,"r":5,"flicker":0,"on":true,"kind":"always"}],"solids":[{"c":[0.0,0.375,0.0],"s":[4.4,0.75,3.0],"ry":0.0}],"doors":[],"dyn":[],"windows":[],"paths":{},"bounds":[-5,-5,5,5],"marks":{}}
