@@ -505,7 +505,7 @@ public partial class Story
         await promise(res => once("dummy", "Wrap it in the darkroom cloth", () => res(), new Opt { at = () => (new Pt { x = 8.4, z = 2.6, r = 2.2 }), pri = 2, hold = 2.5, sound = "rub" }));
         G.despawn("dummy");
         G.carry("Something wrapped", "bundle", new Opt { slow = .42 });
-        dragSoundWhileCarrying("Something wrapped", "dragHeavy");
+        dragSoundWhileCarrying("Something wrapped", "drag_heavy");
         await note("It's lighter than it looks. It's heavier than it looks.");
         await promise(res => once("backdoor", "Open the back door", () => {
             G.map.backDoor.visible = false;

@@ -71,7 +71,7 @@ namespace WIS
             if (stage == "ash") foreach (var r in windows) r.gameObject.SetActive(false);
             if (stage != "fire") return;
             fire = new GameObject("Fire"); fire.transform.SetParent(G.map.root, false);
-            fire.AddComponent<Fire>().Build(ok);
+            fire.AddComponent<Fire>().Build(); setLit("lit");
         }
     }
 

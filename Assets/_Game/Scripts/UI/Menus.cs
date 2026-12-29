@@ -12,7 +12,7 @@ namespace WIS
         class Page { public string name, title, sub, foot; public List<Item> items = new List<Item>(); public int sel; public Action back; public float x = 30, y = 96, w = 200, gap = 14; public bool dim, logo; public int cols = 1; }
         static Menus I; static Page page; static readonly Stack<Page> stack = new Stack<Page>(); RectTransform root; PixelBox shade, logo, cursor; PixelText title, sub, foot, note; readonly List<PixelText> labels = new List<PixelText>(), values = new List<PixelText>(); float inK;
         static readonly Color Paper = Space.Hex("#d8d2c0"), Dim = Space.Hex("#8c8878"), Amber = Space.Hex("#e8b060"), Red = Space.Hex("#b8302a");
-        public static bool open => page != null; public static bool hidesHud => page != null && page.name != "pause" && page.name != "options" || page != null && !G.started; public static string current => page?.name;
+        public static bool open => page != null; public static bool hidesHud => page != null; public static string current => page?.name;
 
         public static void Make()
         {
@@ -82,9 +82,9 @@ namespace WIS
             for (int i = 0; i < labels.Count; i++)
             {
                 bool v = i < p.items.Count; labels[i].enabled = v; values[i].enabled = v && p.items[i].value != null; if (!v) continue; var it = p.items[i]; bool sel = i == p.sel && !it.head; labels[i].text = it.label; labels[i].color = it.col ?? (it.head ? Dim : sel ? Amber : Paper); Hud.At(labels[i], p.x + s + (sel ? 4 : 0), y, p.w + 80, 12); if (values[i].enabled) { values[i].text = it.value(); values[i].color = sel ? Amber : Dim; Hud.At(values[i], p.x + s, y, p.w, 12); }
-                if (sel) { cursor.enabled = true; Hud.At(cursor, p.x + s - 6, y - 3, p.w + 12, 13); if (it.note != null) { note.enabled = true; note.text = it.note; Hud.At(note, p.x, H - (p.foot != null ? 44 : 30), W - p.x * 2, 26); } } if (!it.head && mo.y >= y - 3 && mo.y < y - 3 + p.gap && mo.x > p.x - 10 && mo.x < p.x + p.w + 10) hover = i; y += p.gap;
+                if (sel) { cursor.enabled = true; Hud.At(cursor, p.x + s - 6, y - 3, p.w + 12, 13); if (it.note != null) { note.enabled = true; note.text = it.note; if (p.logo) Hud.At(note, p.x + 74, y, 160, 12); else Hud.At(note, p.x, H - (p.foot != null ? 44 : 30), W - p.x * 2, 26); } } if (!it.head && mo.y >= y - 3 && mo.y < y - 3 + p.gap && mo.x > p.x - 10 && mo.x < p.x + p.w + 10) hover = i; y += p.gap;
             }
-            foot.enabled = p.foot != null; if (p.foot != null) { foot.text = p.foot; Hud.At(foot, p.x, 0, W - p.x * 2, 60); Hud.At(foot, p.x, H - 16 - foot.Height + 6, W - p.x * 2, 60); if (note.enabled) Hud.At(note, p.x, H - 16 - foot.Height - note.Height, W - p.x * 2, 26); }
+            foot.enabled = p.foot != null; if (p.foot != null) { foot.text = p.foot; Hud.At(foot, p.x, 0, W - p.x * 2, 60); Hud.At(foot, p.x, H - 16 - foot.Height + 6, W - p.x * 2, 60); if (note.enabled && !p.logo) Hud.At(note, p.x, H - 16 - foot.Height - note.Height, W - p.x * 2, 26); }
         }
     }
 }

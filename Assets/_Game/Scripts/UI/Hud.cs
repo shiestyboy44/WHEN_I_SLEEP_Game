@@ -18,7 +18,7 @@ namespace WIS
         public static PixelText Text(Transform p, Color c, PixelText.Align a = PixelText.Align.Left, int size = 1) { var o = new GameObject("Text", typeof(RectTransform)); o.layer = Rig.UiLayer; o.transform.SetParent(p, false); var t = o.AddComponent<PixelText>(); t.material = Library.I.ui; t.color = c; t.align = a; t.size = size; t.raycastTarget = false; Pin(t.rectTransform); return t; }
         public static PixelBox Box(Transform p, Color c, Color edge = default) { var o = new GameObject("Box", typeof(RectTransform)); o.layer = Rig.UiLayer; o.transform.SetParent(p, false); var b = o.AddComponent<PixelBox>(); b.material = Library.I.ui; b.color = c; b.edge = edge; b.raycastTarget = false; Pin(b.rectTransform); return b; }
         public static RectTransform Group(string n, Transform p) { var o = new GameObject(n, typeof(RectTransform)); o.layer = Rig.UiLayer; o.transform.SetParent(p, false); var r = (RectTransform)o.transform; r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; return r; }
-        static void Pin(RectTransform r) { r.anchorMin = r.anchorMax = r.pivot = new Vector2(0, 1); }
+        static void Pin(RectTransform r) { r.anchorMin = r.anchorMax = r.pivot = new Vector2(0, 1); r.sizeDelta = Vector2.zero; }
         /// <summary>Position from the top left, in whole pixels.</summary>
         public static void At(Graphic g, float x, float y, float w, float h) { var r = g.rectTransform; var p = new Vector2(Mathf.Round(x), -Mathf.Round(y)); var s = new Vector2(Mathf.Round(w), Mathf.Round(h)); if (r.anchoredPosition != p) r.anchoredPosition = p; if (r.sizeDelta != s) { r.sizeDelta = s; g.SetVerticesDirty(); } }
         static void Show(Graphic g, bool on) { if (g.enabled != on) g.enabled = on; } static void Alpha(Graphic g, float a) { var c = g.color; a = Mathf.Round(a * 16) / 16; if (Mathf.Abs(c.a - a) > .01f) { c.a = a; g.color = c; } }
@@ -29,6 +29,7 @@ namespace WIS
             meterBox = Box(g, Black, new Color(.55f, .53f, .47f, .8f)); meterBar = Box(g, Amber); meterL = Text(g, Paper, PixelText.Align.Center); eyeBack = Box(g, Black, Dim); eye = Box(g, Red); eyeL = Text(g, Red, PixelText.Align.Center); eyeL.text = "they see you";
             box = Box(g, Black, new Color(.42f, .40f, .36f, .9f)); name_ = Text(g, Amber); talk = Text(g, Paper); talk.leading = 1; next = Text(g, Amber); next.text = "▾"; pickBox = Box(g, new Color(0, 0, 0, .84f), Dim); pickT = Text(g, Paper, PixelText.Align.Center); pickS = Text(g, Dim, PixelText.Align.Center);
             whisper = Text(g, Space.Hex("#c4b8a4"), PixelText.Align.Center); whisper.scrawl = 1; whisper.spacing = 2; card = Text(Root, Paper, PixelText.Align.Center, 2); card.leading = 2; cardSub = Text(Root, Dim, PixelText.Align.Center);
+            foreach (var q in GetComponentsInChildren<Graphic>()) q.enabled = q == day;     // nothing shows before it has something to say
         }
         public static bool off; public static void Fit() { } public static void MeterDone() { if (I) I.meterGone = .45; }
         public static void Prompt(string t, double k, bool barOn) { pText = t; pK = k; pBar = barOn; }
@@ -47,7 +48,7 @@ namespace WIS
                 c.a = Mathf.Round(a * 8) / 8; if (t.color != c) t.color = c; if (k.wrong && !k.done) t.rectTransform.anchoredPosition += new Vector2(0, Mathf.Round(Mathf.Sin((float)G.t * 2.1f))); y += t.Height + 2;
             }
             for (int i = n; i < list.Count; i++) Show(list[i], false);
-            bool inv = G.inv.Count > 0; Show(pockets, inv); if (inv) { pockets.text = "Pockets: " + string.Join(", ", G.inv); pockets.color = G.invBump > 0 ? Amber : new Color(Dim.r, Dim.g, Dim.b, lit); At(pockets, m, H - 20, W * .6f, 12); if (G.dlg.open) Show(pockets, false); }
+            bool inv = G.inv.Count > 0 && G.camOverride == null && (G.dayName != "" || G.invBump > 0); Show(pockets, inv); if (inv) { pockets.text = "Pockets: " + string.Join(", ", G.inv); pockets.color = G.invBump > 0 ? Amber : new Color(Dim.r, Dim.g, Dim.b, lit); At(pockets, m, H - 20, W * .6f, 12); if (G.dlg.open) Show(pockets, false); }
             // what you're looking at
             bool free = G.busy == 0 && !G.lockMove && G.camOverride == null && fade > .5f; Show(dot, free || G.hot != null); int ds = G.hot != null ? 3 : 1; At(dot, W / 2 - ds / 2, H / 2 - ds / 2, ds, ds); dot.color = G.hot != null ? Amber : new Color(.9f, .87f, .78f, .45f);
             bool pr = pText != null && !G.dlg.open && G.busy == 0; Show(prompt, pr); if (pr) { prompt.text = pText; At(prompt, 0, H * .5f + 22, W, 12); } bool pb = pr && pBar; Show(bar, pb); Show(barBack, pb); if (pb) { At(barBack, W / 2 - 41, H * .5f + 36, 82, 6); At(bar, W / 2 - 39, H * .5f + 38, 78, 2); bar.Fill((float)pK); }
@@ -59,7 +60,7 @@ namespace WIS
 
         void Meter(float W, float H)
         {
-            var q = G.meter; if (meterGone > 0) meterGone -= G.dt; bool v = q != null || meterGone > 0; Show(meterBox, v); Show(meterBar, v); Show(meterL, v); int n = q?.n ?? (v ? pips.Count : 0); for (int i = 0; i < Mathf.Max(n, pips.Count); i++) { if (i >= pips.Count) pips.Add(Box(game.transform, Dim)); Show(pips[i], v && i < n); } if (!v) return;
+            var q = G.meter; if (meterGone > 0) meterGone -= G.dt; if (G.dlg.open || G.picker != null || pText != null) meterGone = 0; bool v = q != null || meterGone > 0; Show(meterBox, v); Show(meterBar, v); Show(meterL, q != null); int n = q?.n ?? (v ? pips.Count : 0); for (int i = 0; i < Mathf.Max(n, pips.Count); i++) { if (i >= pips.Count) pips.Add(Box(game.transform, Dim)); Show(pips[i], v && i < n); } if (!v) return;
             float y = H - 74; if (q != null) { meterL.text = "Hold " + In.UseName + "  ·  " + q.label; meterBar.Fill((float)q.t); meterBar.color = q.dread ? Color.Lerp(Space.Hex("#8a2418"), Red, (float)q.flash) : Color.Lerp(Amber, Color.white, (float)q.flash); } else meterBar.Fill(1);
             float jx = q != null && q.dread && q.held ? Random.Range(-1, 2) : 0; At(meterL, jx, y, W, 12); At(meterBox, W / 2 - 71, y + 15, 142, 9); At(meterBar, W / 2 - 69, y + 17, 138, 5); for (int i = 0; i < n; i++) { At(pips[i], W / 2 - n * 5 + i * 10 + 2, y + 28, 5, 4); pips[i].color = q == null || i < q.hits ? Amber : new Color(.3f, .29f, .26f, .9f); }
         }

@@ -150,7 +150,7 @@ def bus(g):
     # seats
     for i, z in enumerate(np.arange(-4.1, 2.6, .92)):
         for q in (-1, 1):
-            c = q * .80; g.bevel(c - .42, F + .30, z - .22, c + .42, F + .45, z + .24, .03, 'couch', '#5a7a6a'); g.box(c - .42, F + .45, z - .30, c + .42, F + 1.02, z - .22, 'couch', '#4a6a5a'); g.tube([(c - .42, F + 1.02, z - .27), (c - .36, F + 1.10, z - .27), (c + .36, F + 1.10, z - .27), (c + .42, F + 1.02, z - .27)], .016, 5, 'metal'); g.box(c - .3, F, z - .12, c - .26, F + .3, z + .1, 'metal'); g.box(c + .26, F, z - .12, c + .3, F + .3, z + .1, 'metal')
+            c = q * .80; g.bevel(c - .42, F + .30, z - .22, c + .42, F + .45, z + .24, .03, 'cloth', '#7a9684'); g.box(c - .42, F + .45, z - .30, c + .42, F + .90, z - .22, 'cloth', '#6a8674'); g.tube([(c - .42, F + .90, z - .27), (c - .36, F + .98, z - .27), (c + .36, F + .98, z - .27), (c + .42, F + .90, z - .27)], .016, 5, 'metal'); g.box(c - .3, F, z - .12, c - .26, F + .3, z + .1, 'metal'); g.box(c + .26, F, z - .12, c + .3, F + .3, z + .1, 'metal')
     for z in (-2.5, .6, 2.9): [g.tube([(q * .36, F, z), (q * .36, 2.66, z)], .016, 6, 'metal', '#b8b0a0') for q in (-1, 1)]
     [g.tube([(q * .36, 2.42, -4.6), (q * .36, 2.42, 3.0)], .014, 5, 'metal', '#b8b0a0') for q in (-1, 1)]; [g.pic(q * (W - .055), 2.47, z, 1.0, .28, -q * pi / 2, m) for q in (-1, 1) for z, m in ((-3.2, 'sign_photo'), (-1.6, 'poster_missing' if False else 'sign_church'), (.2, 'sign_qwik'), (1.7, 'photos'))]
     # the driver's corner
@@ -222,7 +222,7 @@ def _(g): g._flat(0, 0, 0, .11, .26, 0, 'print_sock')
 @prop('stuffing')
 def _(g):
     R = np.random.default_rng(5)
-    for i in range(16): a = R.random() * 6.3; d = .5 * R.random() ** .7; r = .035 + R.random() * .06; g.sph(cos(a) * d, r * .5, sin(a) * d, r, 'cloth', ('#e4dfd0', '#d0c8b4')[i % 2], 6, 4, (1.2, .6, 1))
+    for i in range(34): a = R.random() * 6.3; d = .55 * R.random() ** .8; r = .012 + R.random() ** 2 * .034; g.sph(cos(a) * d, r * .3, sin(a) * d, r, 'cloth', ('#b8b2a2', '#a49c8a', '#c6c0b0')[i % 3], 5, 3, (1.2 + R.random(), .55, .8 + R.random() * .8))
     for i in range(3): a = i * 2.1; g.quad((cos(a) * .3 - .06, .012, sin(a) * .3 + .05), (cos(a) * .3 + .06, .012, sin(a) * .3 + .04), (cos(a) * .3 + .05, .02, sin(a) * .3 - .05), (cos(a) * .3 - .05, .015, sin(a) * .3 - .04), 'fur')
 @prop('camera_ground')
 def _(g): g.box(-.075, 0, -.04, .075, .09, .03, 'dark_plastic'); g.box(-.03, .09, -.03, .03, .115, .02, 'dark_plastic'); g.box(-.075, .068, -.041, .075, .09, .031, 'metal', '#a0a0a0'); g.tube([(0, .045, .03), (0, .045, .085)], [.033, .030], 9, 'dark_plastic'); g.tube([(0, .045, .078), (0, .045, .087)], .023, 9, 'glass' if False else 'black'); g.tube([(-.075, .07, 0), (-.16, .012, .05), (-.13, .01, .16), (.04, .01, .19), (.12, .012, .08), (.075, .07, 0)], .006, 4, 'cloth', '#3a2a1c')
@@ -257,9 +257,11 @@ def _(g):
     with g.at(0, 0, 0, 0, pi - .35): g.tube([(0, -1.1, 0), (0, .6, 0)], .014, 6, 'wood', '#a09880'); g.box(-.10, -1.16, -.03, .10, -1.08, .03, 'metal'); [g.tube([(x * .018, -1.12, .02 * (x % 2)), (x * .03, -1.32, .05 * (x % 3 - 1)), (x * .036, -1.40, .11 * (x % 3 - 1))], .012, 4, 'cloth', '#a8a08c') for x in range(-6, 7)]
 @prop('light_cone')
 def _(g):
-    """what a guard's torch does to the dust: two crossed sheets, nine metres long, along +z"""
-    for a in range(3):
-        with g.at(0, 0, 0, 0, 0, a * pi / 3): g.poly([(-.05, 0, .1), (.05, 0, .1), (2.2, 0, 9), (-2.2, 0, 9)], [(.45, 1), (.55, 1), (1, 0), (0, 0)], 'light_cone')
+    """what a guard's torch does to the dust: one sheet, nine metres long, along +z; the game keeps it turned to the player"""
+    n = 10; w = lambda k: .04 + 2.2 * k; z = lambda k: .1 + 8.9 * k
+    for i in range(n):
+        a, b = i / n, (i + 1) / n
+        for q in (-1, 1): u = .5 + q * .5; P_ = [(0, 0, z(a)), (q * w(a), 0, z(a)), (q * w(b), 0, z(b)), (0, 0, z(b))]; U_ = [(.5, 1 - a), (u, 1 - a), (u, 1 - b), (.5, 1 - b)]; g.poly(P_ if q > 0 else P_[::-1], U_ if q > 0 else U_[::-1], 'light_cone')
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; names = [n for n in (P if not a or '/' in a[0] else a)]
     if a and '/' in a[0]: i, n = map(int, a[0].split('/')); names = sorted(P)[i::n]

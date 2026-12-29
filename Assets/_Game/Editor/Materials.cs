@@ -8,7 +8,7 @@ namespace WIS.Editor
     /// <summary>One material per picture. A few get special treatment by name: glass, flames, lamps, leaves.</summary>
     public static class Materials
     {
-        static readonly string[] Cut = { "foliage", "pine", "branches", "tuft", "cornrow", "chainlink", "razor", "leaf", "print_", "polaroid_edge" }, Alpha = { "glass", "carglass", "shopglass", "blob", "smoke", "ring", "wet_" }, Add = { "flame", "glow", "mote", "spark", "rain", "light_cone" };
+        static readonly string[] Cut = { "foliage", "pine", "branches", "tuft", "cornrow", "chainlink", "razor", "leaf", "print_", "polaroid_edge", "fire_" }, Alpha = { "glass", "carglass", "shopglass", "blob", "smoke", "ring", "wet_" }, Add = { "flame", "glow", "mote", "spark", "rain", "light_cone" };
         public static bool CutOut(string n) => n != "leafpile" && Cut.Any(n.StartsWith);
         [MenuItem("When I Sleep/1. Make Materials")]
         public static void Make()
@@ -33,7 +33,7 @@ namespace WIS.Editor
             if (Add.Contains(n)) { Blend(m, 1, 1, 3050); m.SetFloat("_Cull", 0); m.SetFloat("_Glow", 1); }
             if (n == "pull_mark") { Blend(m, 1, 1, 3400); m.SetFloat("_Cull", 0); m.SetFloat("_Glow", 1); m.SetFloat("_FogK", 0); }
             if (n == "blob" || n.StartsWith("print_") || n.StartsWith("paper_")) m.SetFloat("_Off", -1);
-            if (n == "lamp_glow" || n == "clockface" || n == "sign_exit") m.SetFloat("_Glow", 1); if (n == "win_lit" || n == "win_lit_curtain" || n == "win_figure" || n == "stained") m.SetFloat("_NightGlow", .95f); if (n == "win_day") m.SetFloat("_Glow", 1); if (n == "keys" || n == "mirror") m.SetFloat("_Glow", .25f); if (n == "screen_static") m.SetFloat("_Glow", 1);
+            if (n == "lamp_glow" || n == "clockface" || n == "sign_exit") m.SetFloat("_Glow", 1); if (n == "win_lit" || n == "win_lit_curtain" || n == "win_figure" || n == "stained") m.SetFloat("_NightGlow", .95f); if (n == "win_day" || n.StartsWith("fire_")) m.SetFloat("_Glow", 1); if (n == "keys" || n == "mirror") m.SetFloat("_Glow", .25f); if (n == "screen_static") m.SetFloat("_Glow", 1);
         }
     }
 }

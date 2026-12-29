@@ -85,5 +85,10 @@ float WisFogAmount(float3 wp)
     return saturate((d - _WisFog.x) / max(0.01, _WisFog.y - _WisFog.x)) * _WisFog.z;
 }
 
-float2 WisUv(WisOut i) { return lerp(i.uvP, i.uvA, _WisGrid.w); }
+// textures swim like on the old machine, but never so far that big walls fold into zigzags
+float2 WisUv(WisOut i)
+{
+    float2 d = (i.uvA - i.uvP) * _WisGrid.w;
+    return i.uvP + d / (1 + length(d) * 22);
+}
 #endif

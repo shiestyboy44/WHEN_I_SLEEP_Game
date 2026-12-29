@@ -175,7 +175,7 @@ namespace WIS
             foreach (var l in Kind("block")) blockLights.Add(new Lamp(l)); foreach (var l in Kind("red")) redLights.Add(new Lamp(l)); for (int i = 0; i < 5; i++) if (parts.Has("block_lamp" + i)) blockLamps.Add(node("block_lamp" + i));
             var w = parts["cell_window"]; Material m = null; if (w) foreach (var r in w.GetComponentsInChildren<Renderer>()) { m = m ? m : new Material(r.sharedMaterial); r.sharedMaterial = m; }
             winMat = new WindowTint { color = new Paint(c => { if (m) { m.SetColor("_Color", c); m.SetFloat("_Glow", .3f); } }) };
-            if (opts.tally != null) setTally((int)opts.tally.Value); if (doors["door_stair"]) { doors["door_stair"].auto = false; } var cd = doors["cell_door"]; if (cd) cd.auto = false;
+            if (opts.tally != null) setTally((int)opts.tally.Value); if (doors["door_stair"]) { doors["door_stair"].auto = false; } var cd = doors["cell_door"]; if (cd) { cd.auto = false; cd.solid.off = true; /* the bars block through cellCol, which the story switches off */ }
         }
         /// <summary>Scratch marks on the cell wall, one for every night. 10,950 of them cover everything.</summary>
         public void setTally(int n)
@@ -187,7 +187,7 @@ namespace WIS
                 int g = i / 5, k = i % 5, gx = 3 + g % cols * 10, gy = H - 8 - g / cols * 8; if (gy < 0) break; byte v = (byte)rng.Next(150, 225);
                 for (int s = 0; s < 6; s++) { int x = k < 4 ? gx + k * 2 : gx - 1 + s * 9 / 6, y = k < 4 ? gy - s + rng.Next(2) : gy - 1 - s * 4 / 6; if (x >= 0 && x < W && y >= 0 && y < H) px[y * W + x] = new Color32(v, v, (byte)(v - 12), 255); }
             }
-            tex.SetPixels32(px); tex.Apply(); foreach (var r in t.GetComponentsInChildren<Renderer>()) { if (!tally) tally = new Material(r.sharedMaterial); tally.mainTexture = tex; r.sharedMaterial = tally; }
+            tex.SetPixels32(px); tex.Apply(); foreach (var r in t.GetComponentsInChildren<Renderer>()) { if (!tally) tally = new Material(r.sharedMaterial); tally.mainTexture = tex; tally.SetFloat("_Cut", .5f); tally.SetFloat("_Off", -1); tally.renderQueue = 2450; r.sharedMaterial = tally; }
         }
         void Face(Transform t, string s) { foreach (var r in t.GetComponentsInChildren<Renderer>()) r.sharedMaterials = r.sharedMaterials.Select(m => m && m.name.StartsWith("clockface") ? new Material(m) { name = "clockface", mainTexture = PixelFont.Render(s, 32, 12, new Color(1, .23f, .16f), new Color(.04f, .02f, .02f)) } : m).ToArray(); }
         public void screenText(string s) { var t = parts["laptop"]; if (!t) return; foreach (var r in t.GetComponentsInChildren<Renderer>()) r.sharedMaterials = r.sharedMaterials.Select(m => m && (m.name.StartsWith("manuscript") || m.name.StartsWith("screen")) ? new Material(m) { mainTexture = PixelFont.Render(s, 64, 40, new Color(.1f, .1f, .12f), new Color(.91f, .91f, .93f)) } : m).ToArray(); }

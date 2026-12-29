@@ -45,7 +45,8 @@ Shader "WIS/World"
                 o.uvA = o.uvP = TRANSFORM_TEX(v.uv, _MainTex);
                 float sky = _Sky < 0 ? v.col.a : _Sky;
                 float glow = saturate(_Glow + _NightGlow * _WisNight);
-                float3 L = lerp(min(WisLight(wp, n, sky, _Wrap), 1.6), max(1, _Glow), glow);
+                float3 L = WisLight(wp, n, sky, _Wrap); L *= min(1, 1.5 / max(0.01, max(L.r, max(L.g, L.b))));     // bright, but it keeps its colour
+                L = lerp(L, max(1, _Glow), glow);
                 o.col = float4(v.col.rgb * _Color.rgb * L, _Alpha * _Color.a);
                 o.fog = WisFogAmount(wp) * _FogK;
                 return o;

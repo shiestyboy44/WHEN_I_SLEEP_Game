@@ -178,8 +178,10 @@ public partial class Story
             me.g.visible = t > 1.4;
         });
         G.camOverride = cam => {
-            var k0 = Math.min(1, t / 16); var k = k0 * k0 * (3 - 2 * k0);
-            cam.position.set(p0.x, 1.7 + k * 14, p0.z - k * 4);
+            double ease(double q) { q = Math.clamp(q, 0, 1); return q * q * (3 - 2 * q); }
+            // out from under the porch first, then up, and back over the roof
+            var k = ease(t / 16); double yard = Math.max(p0.z, 17.4), out_ = p0.z + (yard - p0.z) * ease(t / 2.6), z = out_ + (p0.z - 3 - out_) * ease((t - 7) / 8);
+            cam.position.set(p0.x, 1.7 + k * 14, z);
             cam.lookAt(p0.x + 2, 0, p0.z + 9 + k * 3);
             cam.fov = 60;
         };

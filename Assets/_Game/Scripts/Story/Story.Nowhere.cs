@@ -277,7 +277,7 @@ public partial class Story
         tv.set("wanted");
         G.task("tv", "There's a TV on in the office.");
         await promise(res => once("gas_tv", "Watch", async () => {
-            lookAt("", 0);
+            G.lookEase(26.7, 54.5, -.72, 700);
             A.@static(true);
             await say("TV", "—Ray Mercer, twenty-two, of Maple Court. Police are asking anyone who sees him not to approach, and to call—");
             await say("TV", alive("dad") ? "—a vigil for Carol Mercer and seven-year-old Sarah is planned for Sunday at First Church. Frank Mercer remains in serious condition at Halbrook General—" : "—a vigil for the Mercer family, Frank, Carol, and seven-year-old Sarah, is planned for Sunday at First Church—");

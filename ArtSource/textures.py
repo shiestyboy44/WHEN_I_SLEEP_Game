@@ -445,6 +445,13 @@ def _(p): d = np.hypot(p.X - 15.5, p.Y - 15.5) / 16; p.a[..., :3] = 0; p.a[..., 
 @T('flame', w=32, h=64, alpha=True, n=8)
 def _(p):
     t = p.Y / 64; hw = 12 * np.clip(np.sin(np.clip(t, 0, 1) ** .7 * np.pi), 0, 1); d = np.abs(p.X - 15.5 - np.sin(t * 5) * 2); p.a[..., :3] = hexc('#e8641c'); p.mask(d < hw * .7, '#f8b040').mask(d < hw * .35, '#fff0b0'); p.a[..., 3] = d < hw
+def tongues(p, seed):
+    # ragged tongues of fire: dark at the rim, white-hot low in the middle
+    R = np.random.default_rng(seed); w, h = 48, 64; t = 1 - (p.Y + .5) / h; v = np.full((h, w), -1.); nz = noise(w, h, 9, 7, seed, 2) - .5
+    for c, tw, th in ((24, 15, .98), (11, 9, .62 + .2 * R.random()), (37, 9, .55 + .25 * R.random()), (18, 8, .8), (31, 8, .74)):
+        k = np.clip(1 - t / th, 0, 1); x = p.X + .5 - c - np.sin(t * 6 + R.random() * 6) * 3.4 * t; v = np.maximum(v, np.where(t < th, 1 - np.abs(x) / (tw * k ** .62 + .01), -1))
+    v = v + nz * .75 * (.35 + t); p.a[..., :3] = hexc('#a82a08'); p.mask(v > .16, '#e05a10').mask((v > .40) & (t < .80), '#f89a28').mask((v > .62) & (t < .55), '#ffd868').mask((v > .80) & (t < .34), '#fff4c4'); p.a[..., 3] = (v > 0) * 1.
+for q, sd in (('fire_a', 5), ('fire_b', 11), ('fire_c', 23)): T(q, w=48, h=64, alpha=True, q=False)(lambda p, sd=sd: tongues(p, sd))
 @T('smoke', w=64, alpha=True, q=False)
 def _(p): d = np.hypot(p.X - 31.5, p.Y - 31.5) / 32; p.a[..., :3] = .8; p.a[..., 3] = np.clip(1 - d, 0, 1) * (.4 + .6 * noise(64, 64, 5, 5, 3, 3))
 @T('flag', w=48, h=32, n=8)
@@ -537,7 +544,7 @@ def _(p): p.a[..., :3] = hexc('#8a7450'); p.grain(.14).blotch(.2, 6); [p.ell(*p.
 def spot(n, w, f, col='#ffffff', q=False): T(n, w=w, q=q)(lambda p: (p.a.__setitem__((Ellipsis, slice(0, 3)), hexc(col) * np.clip(f((p.X + .5) / w * 2 - 1, (p.Y + .5) / w * 2 - 1), 0, 1)[..., None])) and None)
 spot('mote', 8, lambda x, y: 1.15 - np.hypot(x, y) * 1.25, '#ffd9a0'); spot('spark', 8, lambda x, y: 1.2 - np.hypot(x, y) * 1.4, '#ffb050')
 spot('pull_mark', 16, lambda x, y: (np.abs(x) + np.abs(y) < .82) * (np.abs(x) + np.abs(y) > .46) * 1. + (np.abs(x) + np.abs(y) < .2) * .9, '#ffb860')
-spot('rain', 8, lambda x, y: (np.abs(x) < .3) * (.55 + .45 * y), '#8a98a4'); spot('light_cone', 32, lambda x, y: (1 - np.abs(x)) ** 1.5 * (.5 - .5 * y) ** 1.2 * .55, '#c8d4e8')
+spot('rain', 8, lambda x, y: (np.abs(x) < .3) * (.55 + .45 * y), '#8a98a4'); spot('light_cone', 64, lambda x, y: (.5 + .5 * np.cos(np.pi * np.clip(x, -1, 1))) ** 1.3 * (.5 - .5 * y) ** 1.3 * .5, '#c8d4e8')
 @T('ring', alpha=True, w=16, q=False)
 def _(p): d = np.hypot(p.X - 7.5, p.Y - 7.5) / 8; p.a[..., :3] = hexc('#c0ccd4'); p.a[..., 3] = ((d < .92) & (d > .62)) * .5
 

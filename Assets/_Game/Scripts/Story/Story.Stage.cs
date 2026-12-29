@@ -52,7 +52,7 @@ namespace WIS
         readonly Dictionary<string, Func<object>> TO = new Dictionary<string, Func<object>> {
             { "getup", S(null) }, { "buswait", S("busdoor") }, { "wait", S("ab_rest") }, { "kitchen", S("zone:kitchen") }, { "fridge", S("fridge") }, { "breakfast", S(new Regex("^Eat")) }, { "dinner", S("table") }, { "machine", S("phone") }, { "call", S("phone") },
             { "rake", S("leaves*") }, { "dishes", S("sink") }, { "mail", S("mailbox") }, { "umbrella", S("umbrella") }, { "rusty", S("rusty") }, { "lily", S("lily") }, { "mom", S("carol") },
-            { "trash", () => G.carrying == "Trash bin" ? "curb" : "bins" }, { "feed", () => G.carrying == "Dog food" ? "bowl" : (object)L("dogfood", "bowl", "rusty") }, { "bulb", () => G.handlers["bulbdrawer"] ? "bulbdrawer" : "garage_light" }, { "bed", S(L("owen_bed", "zone:owen")) }, { "fire1", S(null) }, { "rest", S("owen_bed") },
+            { "trash", () => G.carrying == "Trash bin" ? "curb" : "bins" }, { "feed", () => G.carrying == "Dog food" ? "bowl" : (object)L("dogfood", "bowl", "rusty") }, { "bulb", () => G.handlers["bulbdrawer"] ? "bulbdrawer" : "garage_light" }, { "bed", S(L("owen_bed", "zone:owen")) }, { "fire1", () => G.handlers["leafporch"] || !G.npcs["man"] ? null : new Pt { x = 30.5, z = 23 } }, { "rest", S("owen_bed") },
             { "bus", S("stop_*") }, { "work", S("zone:lab") }, { "gohome", homeRoute }, { "store", S(new Pt { x = SX - 3, z = SZ + 3.5 }) }, { "restock", () => G.carrying == "Film carton" ? "film_shelf" : (object)L("carton", "film_shelf") }, { "paper", () => G.carrying == "Paper ream" ? "paper" : (object)L("ream", "paper") },
             { "sort", S("drawer") }, { "register", S("register") }, { "close", S("register") }, { "customer", S(new Regex("^Help the customer")) }, { "milk", () => G.handlers["milk"] ? "milk" : "benny" }, { "mop", S("mud*") }, { "office", S("officedoor") }, { "look", S("clipboard") }, { "leave", () => G.handlers["backdoor"] ? "backdoor" : (object)new Pt { x = SX + 11.8, z = SZ + 11 } },
             { "flee", () => G.inZone("house") ? new Pt { x = 13.2, z = -.4 } : new Pt { x = 10.6, z = -10.8 } }, { "shed", S("zone:shed") }, { "hide", S("shed_hide") }, { "tunnel", S("zone:tunnel") }, { "sleep", S("tunnel_sleep") }, { "food", S(L("pantry", "zone:abhouse")) }, { "hide2", S("ab_closet") }, { "gas", S("zone:gasStore") }, { "tv", S("gas_tv") }, { "hide3", S("gas_closet") }, { "cot", S("gas_cot") },
@@ -116,10 +116,10 @@ namespace WIS
         public async Task title()
         {
             await G.Abandon(); G.post.uFade.value = 0; F.Clear(); await G.load("town", "front_walk", new Opt { time = "title", noTraffic = true, raked = true }); G.map.setNight(true); G.setSky("title", 1);
-            var n = G.spawn("stare", C.owenStare, 15, 22.6, 0); n.anim = "stare"; n.unblinking = true; G.lightSrc(15, 1.75, 23.7, 0xe0f0d8, 1.4, 3.5); double t0 = G.t; var head = n.body.transform.GetComponentsInChildren<Transform>().First(x => x.name == "Head");
+            var n = G.spawn("stare", C.owenStare, 15, 22.6, 0); n.anim = "stare"; n.unblinking = true; G.lightSrc(15, 1.75, 23.7, 0xd2e2e6, 1.15, 3.5); double t0 = G.t; var head = n.body.transform.GetComponentsInChildren<Transform>().First(x => x.name == "Head");
             G.camOverride = cam =>
             {
-                var h = Space.M(head.position); double k = Math.min(1, (G.t - t0) / 80), e = k * k * (3 - 2 * k), dist = .74 + e * 15, lift = e * 1.1, side = -.16 * (1 - e) - e * 1.2; // he sits right of the middle: the menu needs its corner
+                var h = Space.M(head.position); double k = Math.min(1, (G.t - t0) / 80), e = k * k * (3 - 2 * k), dist = .74 + e * 9, lift = e * 1.1, side = -.16 * (1 - e) - e * 1.2; // he sits right of the middle: the menu needs its corner
                 cam.position.set(h.x + side + Math.sin(G.t * .21) * .006, h.y + .08 + lift, h.z + dist); cam.lookAt(h.x + side, h.y + .04 - e * .9 + lift * .4, h.z); cam.fov = 34 + e * 20;
             };
             G.post.uChroma.value = .25; G.cineHold = 0; Menus.Title(); A.amb("title"); await G.fade(1, 5000);

@@ -177,7 +177,7 @@ class Geo:
             for p in P:
                 key = (round(float(p[0]), 2), round(float(p[1]), 2), round(float(p[2]), 2), round(float(n[0]), 1), round(float(n[1]), 1), round(float(n[2]), 1)); r = cache.get(key)
                 if r is None:
-                    o = Vector(p + n * .025 + (ctr - p) * .10); occ = 0; sky = 0; ns = 0
+                    o = Vector(p + n * (.07 if n[1] > .9 and p[1] < .1 else .025) + (ctr - p) * .10); occ = 0; sky = 0; ns = 0
                     for d in W:
                         if two: d = np.array([d[0], abs(d[1]) + .2, d[2]]); d /= np.linalg.norm(d)
                         h = bvh.ray_cast(o, Vector(d), far if d[1] > .05 else ao)[3]; occ += 1 if h is None or h > ao else (h / ao) ** .6

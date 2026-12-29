@@ -109,7 +109,7 @@ namespace WIS
             {
                 var p = g.n.p.g.position; g.sweep += dt; double ang = g.n.p.g.rotation.y + Math.sin(g.sweep * .9) * .45, fx = Math.sin(ang), fz = Math.cos(ang);
                 g.spot.position.set(p.x + fx * .3, 1.45, p.z + fz * .3); g.spot.target.position.set(p.x + fx * 8, 0, p.z + fz * 8);
-                if (g.cone) { g.cone.position = Space.U(g.spot.position); g.cone.rotation = Quaternion.LookRotation(Space.U(g.spot.target.position) - g.cone.position); }
+                if (g.cone) { g.cone.position = Space.U(g.spot.position); g.cone.rotation = Quaternion.LookRotation(Space.U(g.spot.target.position) - g.cone.position, EyePos - g.cone.position); }
                 if (hidden || P.riding != null) continue;
                 double dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = Math.hypot(dx, dz), cos = d > .01 ? (dx * fx + dz * fz) / d : 1, range = g.range * (P.crouch ? .6 : 1);
                 if ((d < range && cos > .9 || d < 2.2 || P.running && d < 8) && Solids.Clear(p.x, p.z, P.pos.x, P.pos.z)) { seen = true; detect += dt * (d < 4 ? 2.6 : 1.1) * (P.crouch ? .6 : 1); }

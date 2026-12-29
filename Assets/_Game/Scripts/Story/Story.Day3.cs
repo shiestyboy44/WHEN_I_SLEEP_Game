@@ -112,9 +112,10 @@ public partial class Story
             if (n == 2) G.whisper(e == 0 ? "You ate it. Good boy." : "You saw how they looked at each other.");
         });
         G.on("abernathy_door", "Knock", async () => {
+            if (P.pos.z < 12.5) standAt(-8, 12.6, 0);
             A.knock();
             await sl(2600);
-            G.spawn("abernathy", C.abernathyDoor, -8, 12.3, 0);
+            G.spawn("abernathy", C.abernathyDoor, -8, 11.4, 0).p.g.position.y = .14;
             face("abernathy");
             await say("MRS. ABERNATHY", "Oh, Ray. I didn't hear you. Harold's sleeping, so.");
             await note("Behind her, on the kitchen table: two cups of coffee. One of them full, with a skin on it.");

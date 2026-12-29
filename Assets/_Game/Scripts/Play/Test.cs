@@ -36,7 +36,7 @@ namespace WIS
         static Vec Mine()
         {
             string h = null; bool Open(string id) => G.tasks[id] != null && !G.isDone(id);
-            if (Open("wrong2") && Gives(1)) h = "keyhook"; if (Open("wrong3") && Gives(3)) h = "backwait"; if (Open("wrong4") && Gives(4) && Open("bed")) h = "parents_door"; if (Open("fire1") && Gives(2)) h = "leafporch"; else if (Open("fire1")) return G.handlers["leafporch"] ? new Vec(9, 1, 17.2) : null;
+            if (Open("wrong2") && Open("sort") && Gives(1)) h = "keyhook"; if (Open("wrong3") && Gives(3)) h = "backwait"; if (Open("wrong4") && Gives(4) && G.handlers["parents_door"]?.hold > 0) h = "parents_door"; if (Open("fire1") && G.handlers["leafporch"]) { if (!Gives(2)) return new Vec(9, 1, 17.2); h = "leafporch"; }
             return h == null ? null : G.PlaceOf(h);
         }
         static int Choice(string[] c)

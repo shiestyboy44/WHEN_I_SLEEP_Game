@@ -75,7 +75,7 @@ def strip(g, o=None):
     with g.at(6.70, 0, 2.0, -pi / 2): K.bookshelf(g, 1.9, 2.0, .42, 5, 'wood_dark', ('photos', 'filmboxes', 'books', 'photos', 'filmboxes'))
     with g.at(5.4, 0, 11.6, pi): K.cabinet(g, 2.2, .6, .92, 4, 'cabinet', '#a89c84', 'counter', '#8a8478'); enlarger(g, .93, -.6); g.box(.1, .93, -.2, .5, .96, .1, 'plain', '#8a4a30'); g.box(.6, .93, -.2, 1.0, .96, .1, 'plain', '#3a5a6a')
     # ---- back room
-    with g.at(9.44, 0, 6.9 + .85, -pi / 2): minilab(g)
+    with g.at(9.44, 0, 8.42, -pi / 2, k=(.82, 1, 1)): minilab(g)  # clear of the back door
     with g.at(7.32, 0, 7.6, pi / 2): rack(g, 2.8, 2.0, .42, ['filmboxes', 'books', 'filmboxes', 'books'], mat='metal', tint='#6a6a60', open_=True)
     with g.at(9.68, 0, 10.9, -pi / 2): rack(g, 1.9, 2.0, .42, ['books', 'filmboxes', 'books', 'filmboxes'], mat='metal', tint='#6a6a60', open_=True)
     for x, z, w, h, d, y in ((7.95, 11.55, .5, .36, .5, 0), (8.35, 4.45, .0, .0, .0, 0), (9.6, 4.6, .5, .42, .5, 0), (9.6, 4.62, .4, .32, .4, .42)):
@@ -116,7 +116,7 @@ def strip(g, o=None):
     red = '#ff3018' if dream else None; bx = lambda *b: b
     for n, x, z, i, r, b, kd in (('lab1', 2.0, 5, 1.0, 8, bx(0, 0, 0, 7, 2.9, 12), 'lab'), ('lab2', 5.4, 5, 1.0, 8, bx(0, 0, 0, 7, 2.9, 12), 'lab'), ('back', 8.5, 8.2, .85, 6, bx(7, 0, 4, 10, 2.9, 12), 'back'), ('office', 8.5, 2.0, .8, 5, bx(7, 0, 0, 10, 2.9, 4), 'office'), ('qwik1', 3, 16.5, 1.0, 9, bx(0, 0, 12, 10, 2.9, 28), 'qwik'), ('qwik2', 5, 23.5, 1.0, 10, bx(0, 0, 12, 10, 2.9, 28), 'qwik')): g.light(n, x, H - .2, z, red or '#e4f4dc', i, r, b, kind=kd, flicker=.35 if n == 'back' else 0)
     if not dream: g.light('qwikfront', -1.2, 2.7, 20, '#d8f0e0', .8, 9, kind='sign'); g.light('photofront', -1.5, 4.2, 6, '#ffd8a0', .7, 8, kind='sign')
-    for n, x, z, y, r in (('film_shelf', 1.8, .4, 1.1, 1.6), ('register', 3.6, 2.5, 1.2, 1.6), ('drawer', 5.6, 5.75, .85, 1.5), ('keyhook', 6.87, 8, 1.45, 1.4), ('counter_front', 3.0, 5, 1.0, 1.6), ('paper', 9.0, 6.7, 1.0, 1.5), ('clipboard', 8.45, .78, .8, 1.4), ('cabinet', 9.5, 3.2, 1.1, 1.3), ('officedoor', 8.5, 4.0, 1.1, 1.4), ('backdoor', 9.9, 6, 1.1, 1.4), ('milk', 9.17, 20, 1.2, 1.6), ('qwik_counter', 2.15, 17.7, 1.0, 1.6), ('carton', 7.95, 11.4, .4, 1.3), ('ream', 8.95, 11.3, .8, 1.3), ('polaroids', 8.4, 11.9, 1.4, 1.4)): g.anchor(n, x, z, y, r)
+    for n, x, z, y, r in (('film_shelf', 1.8, .4, 1.1, 1.6), ('register', 3.6, 2.5, 1.2, 1.6), ('drawer', 5.6, 5.75, .85, 1.5), ('keyhook', 6.87, 8, 1.45, 1.4), ('counter_front', 3.0, 5, 1.0, 1.6), ('paper', 9.0, 7.5, 1.0, 1.5), ('clipboard', 8.45, .78, .8, 1.4), ('cabinet', 9.5, 3.2, 1.1, 1.3), ('officedoor', 8.5, 4.0, 1.1, 1.4), ('backdoor', 9.9, 6, 1.1, 1.4), ('milk', 9.17, 20, 1.2, 1.6), ('qwik_counter', 2.15, 17.7, 1.0, 1.6), ('carton', 7.95, 11.4, .4, 1.3), ('ream', 8.95, 11.3, .8, 1.3), ('polaroids', 8.4, 11.9, 1.4, 1.4)): g.anchor(n, x, z, y, r)
     for n, b in dict(lab=(0, 0, 7, 12), behind=(3.9, 0, 7, 12), backroom=(7, 4, 10, 12), office=(7, 0, 10, 4), qwik=(0, 12, 10, 28), labfront=(0, 0, 3.4, 12)).items(): g.zone(n, *b)
     g.spawn('backroom', 8.4, 10, pi); g.spawn('behind', 5, 3, -pi / 2)
     g.pic(8.4, 1.5, 11.925, .9, .6, pi, 'photos')

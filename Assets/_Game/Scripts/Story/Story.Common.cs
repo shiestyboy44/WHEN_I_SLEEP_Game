@@ -164,6 +164,7 @@ public partial class Story
         bus.col.off = false;
         Pt doorW() => bus.doorPoint();
         await promise(res => once("busdoor", "Get on the bus", async () => {
+            G.done("buswait");
             await G.fade(0, 300);
             bus.col.off = true;
             G.board(bus, new Vec(-.68, .5, -.6), 1.2);

@@ -94,7 +94,7 @@ def labdream(g):
     for b in ((17.4, -2, 17.8, 14), (10, 13.2, 18, 13.6), (10, -1.6, 18, -1.2), (-.2, 1.5, .1, 3.0)): g.solid(*b, 0, 4)
     g.anchor('dumpster', 14.2, 5.9, 1.1, 1.9); g.zone('alley', 10.1, -1, 17.4, 13); g.J['bounds'] = [.2, -1.2, 17.4, 13.2]
 def office(g):
-    L = 45; H = 2.5; ops = [O('x', -L, 0, 1.0, name='rocketdoor', mat='door_wood', hinge=-1, swing=1, auto=False)]
+    L = 45; H = 2.5; ops = [O('x', -L, 0, 1.0, kind='arch')]
     room(g, -1, -L, 1, 0, H, ops, 'panel', 'carpet_grey', 'ceiling_tile'); room(g, -3, -L - 6, 3, -L, H, ops, 'panel', 'carpet_grey', 'ceiling_tile'); openings(g, ops, 'wood_dark', '#8a7a68'); solids(g, ops, [('z', -1, -L, 0), ('z', 1, -L, 0), ('x', 0, -1, 1), ('x', -L, -3, 3), ('z', -3, -L - 6, -L), ('z', 3, -L - 6, -L), ('x', -L - 6, -3, 3)], H)
     z = -2.0; i = 0
     while z > -L + 1.2:
